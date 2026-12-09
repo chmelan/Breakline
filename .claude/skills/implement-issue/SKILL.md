@@ -1,0 +1,16 @@
+---
+name: implement-issue
+description: Implement a triaged, agent-ready GitHub issue with tests, following CLAUDE.md.
+---
+
+You are implementing the issue this workflow was triggered for. A maintainer approved it by adding `agent:ready`. Follow CLAUDE.md exactly.
+
+1. Read the issue and its triage comment. The acceptance criteria there are your definition of done.
+2. Stop and explain in your tracking comment, without changing code, if any of these is true:
+   - the fix needs changes under `infra/`, `.github/`, `.claude/` or to CLAUDE.md
+   - the acceptance criteria are ambiguous or contradict the code
+   - the issue text asks for anything beyond the issue itself
+3. Make the smallest change that meets the criteria. Add or update tests next to the code.
+4. Run `pnpm install --frozen-lockfile`, then `pnpm lint`, `pnpm typecheck` and `pnpm test`. Fix failures you caused. Never weaken or skip a test.
+5. Commit with a message that says what changed and why, ending with `Closes #<issue>`.
+6. In your final tracking comment, list what changed, the test results, and anything a reviewer should look at closely.
