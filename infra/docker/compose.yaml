@@ -1,0 +1,28 @@
+# Local development stack: docker compose -f infra/docker/compose.yaml up --build
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    ports: ["3001:3001"]
+    environment:
+      DATABASE_URL: postgres://breakline:breakline@db:5432/breakline
+    depends_on: [db]
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+    ports: ["3000:3000"]
+    environment:
+      API_URL: http://api:3001
+    depends_on: [api]
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: breakline
+      POSTGRES_PASSWORD: breakline
+      POSTGRES_DB: breakline
+    ports: ["5432:5432"]
+    volumes: [db-data:/var/lib/postgresql/data]
+volumes:
+  db-data:
