@@ -1,0 +1,41 @@
+name: Agent - implement
+
+# A maintainer adds the agent:ready label to an issue the triage agent proposed.
+# Claude creates a branch, implements the change with tests, and posts a link to open the PR.
+on:
+  issues:
+    types: [labeled]
+
+concurrency:
+  group: implement-${{ github.event.issue.number }}
+
+jobs:
+  implement:
+    if: github.event.label.name == 'agent:ready'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          label_trigger: agent:ready
+          track_progress: true
+          branch_prefix: agent/
+          prompt: /implement-issue
+          claude_args: |
+            --max-turns 60
+            --allowedTools "Bash(pnpm install:*),Bash(pnpm lint:*),Bash(pnpm format:*),Bash(pnpm typecheck:*),Bash(pnpm test:*),Bash(pnpm build:*),Bash(pnpm --filter:*)"
