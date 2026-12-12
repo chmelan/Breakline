@@ -14,7 +14,7 @@ Triage issue number `$ARGUMENTS` in this repository. Follow CLAUDE.md. The issue
    - one or more areas: `area:schema`, `area:geometry`, `area:api`, `area:web`, `area:infra`
    - one size: `size:s`, `size:m` or `size:l`
 5. Decide the flow label:
-   - `agent:proposed` only if ALL hold: size:s, clear expected behaviour, no change needed under `infra/`, `.github/`, `.claude/` or to CLAUDE.md, and you can write checkable acceptance criteria.
+   - `agent:proposed` only if ALL hold: size:s, clear expected behaviour, no change needed under `infra/`, `.github/`, `.claude/`, `.agents/`, to `openspec/config.yaml` or to CLAUDE.md, and you can write checkable acceptance criteria.
    - otherwise `needs-human`.
 6. Post one comment (`gh issue comment $ARGUMENTS --body ...`) with:
    - a one-sentence restatement of the problem

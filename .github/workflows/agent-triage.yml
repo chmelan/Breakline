@@ -1,5 +1,11 @@
 name: Agent - triage
 
+# Runs by itself only on issues opened by people with write access: claude-code-action
+# refuses anyone else. For an outsider's issue, read it first, then run this workflow
+# by hand (Actions > Agent - triage > Run workflow) with the issue number.
+# Don't set allowed_non_write_users: "*" to automate that. It lets any stranger's text
+# drive an agent, which is how the 2026 claude-code-action prompt injection worked.
+
 on:
   issues:
     types: [opened]
@@ -21,14 +27,16 @@ jobs:
       issues: write
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-      - uses: anthropics/claude-code-action@v1
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         env:
           GH_TOKEN: ${{ github.token }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: "/triage ${{ github.event.issue.number || inputs.issue }}"
+          # Triage only reads code and edits issues, so don't let it write files or browse.
           claude_args: |
             --max-turns 20
+            --disallowedTools "Edit,Write,NotebookEdit,WebFetch,WebSearch"
