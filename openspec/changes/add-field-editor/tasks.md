@@ -23,10 +23,10 @@
 
 ## 4. Editing tools
 
-- [ ] 4.1 Write failing `editorReducer` tests named after the rotate, nudge, delete and undo/redo scenarios, plus Playwright steps for the keyboard paths; confirm they fail
-- [ ] 4.2 Add rotate (keys, buttons, exact value), nudge and delete; verify their tests pass
-- [ ] 4.3 Add undo and redo with a 100-entry limit, buttons and shortcuts, with a drag committing one entry; verify the undo tests pass
-- [ ] 4.4 Add "Add a bunker without a mouse" and the symmetry picker; verify the symmetry switch scenarios pass in the reducer and in the browser
+- [x] 4.1 Write failing `editorReducer` tests named after the rotate, nudge, delete and undo/redo scenarios, plus Playwright steps for the keyboard paths; confirm they fail
+- [x] 4.2 Add rotate (keys, buttons, exact value), nudge and delete; verify their tests pass
+- [x] 4.3 Add undo and redo with a 100-entry limit, buttons and shortcuts, with a drag committing one entry; verify the undo tests pass
+- [x] 4.4 Add "Add a bunker without a mouse" and the symmetry picker; verify the symmetry switch scenarios pass in the reducer and in the browser
 
 ## 5. Field settings and units
 

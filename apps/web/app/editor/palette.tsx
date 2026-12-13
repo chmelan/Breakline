@@ -4,8 +4,11 @@ import { STANDARD_BUNKERS } from "@breakline/schema";
 
 export const BUNKER_DRAG_TYPE = "application/x-breakline-bunker";
 
-/** The standard library. Drag an entry onto the field to place it. */
-export function Palette() {
+/**
+ * The standard library. Drag an entry onto the field to place it there, or activate it (click,
+ * Enter or Space) to place it near the centre.
+ */
+export function Palette({ onAdd }: { onAdd: (ref: string) => void }) {
   return (
     <section aria-labelledby="palette-heading" className="space-y-2">
       <h2 id="palette-heading" className="text-sm font-semibold text-slate-700">
@@ -17,6 +20,7 @@ export function Palette() {
             <button
               type="button"
               draggable
+              onClick={() => onAdd(def.ref)}
               aria-label={`Add ${def.name}`}
               onDragStart={(e) => {
                 e.dataTransfer.setData(BUNKER_DRAG_TYPE, def.ref);
