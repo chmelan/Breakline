@@ -1,4 +1,4 @@
-import type { BunkerDefinition, BunkerRef, Footprint } from "./bunker.js";
+import type { BunkerDefinition, Footprint } from "./bunker.js";
 import { feetToMetres as ft } from "./units.js";
 
 /** A rectangle centred on the bunker's origin, `w` across and `d` deep, in feet. */
@@ -56,4 +56,4 @@ export const STANDARD_BUNKERS: readonly BunkerDefinition[] = [
 const byRef = new Map(STANDARD_BUNKERS.map((d) => [d.ref, d]));
 
 /** Look up a bunker type by its reference. Returns undefined for unknown references. */
-export const findBunker = (ref: BunkerRef | string): BunkerDefinition | undefined => byRef.get(ref);
+export const findBunker = (ref: string): BunkerDefinition | undefined => byRef.get(ref);

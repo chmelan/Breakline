@@ -4,11 +4,14 @@ import {
   addBunker,
   clampToField,
   deleteBunker,
+  isOnAxis,
+  isOnField,
   moveBunker,
   resizeField,
   rotateBunker,
   setSymmetry,
   snapPoint,
+  snapStep,
 } from "./index.js";
 
 const ids = () => {
@@ -27,6 +30,25 @@ const withPair = (symmetry: Layout["symmetry"] = "mirror-y") => {
   if (!placed) throw new Error("expected a bunker to be placed");
   return placed.layout;
 };
+
+describe("isOnField and isOnAxis", () => {
+  const field = emptyLayout().field;
+  it("isOnField includes the edges and excludes points past them", () => {
+    expect(isOnField({ x: field.width_m / 2, y: 0 }, field)).toBe(true);
+    expect(isOnField({ x: 0, y: field.length_m / 2 + 0.01 }, field)).toBe(false);
+  });
+  it("isOnAxis is true within half a snap step, for each symmetry", () => {
+    const g = ft(10);
+    expect(isOnAxis({ x: 9, y: ft(2.4) }, "mirror-y", g)).toBe(true);
+    expect(isOnAxis({ x: 9, y: ft(2.6) }, "mirror-y", g)).toBe(false);
+    expect(isOnAxis({ x: ft(2), y: 9 }, "mirror-x", g)).toBe(true);
+    expect(isOnAxis({ x: ft(2), y: 9 }, "rotate-180", g)).toBe(false);
+    expect(isOnAxis({ x: 0, y: 0 }, "none", g)).toBe(false);
+  });
+  it("snapStep is half the grid", () => {
+    expect(snapStep(ft(10))).toBeCloseTo(ft(5));
+  });
+});
 
 describe("Placement snaps to a step", () => {
   it("Snap to half grid", () => {
@@ -88,7 +110,13 @@ describe("Twins follow the layout's symmetry", () => {
   it("Rotating a twin rotates its partner", () => {
     const next = rotateBunker(withPair(), "b1", 30);
     expect(find(next, "b1")?.rot).toBe(30);
-    expect(find(next, "b2")?.rot).toBe(330);
+    expect(find(next, "b2")?.rot).toBe(150);
+  });
+
+  it("Rotating a twin across the 50 keeps it facing its own end", () => {
+    // rot 180 turns a dorito (pointing +y at rot 0) towards the 50 from the +y side
+    const next = rotateBunker(withPair(), "b1", 180);
+    expect(find(next, "b2")?.rot).toBe(0);
   });
 
   it("Rotating normalises to [0, 360)", () => {
@@ -124,6 +152,45 @@ describe("Twins follow the layout's symmetry", () => {
     expect(find(next, "b1")?.y).toBeCloseTo(ft(5));
     expect(find(next, "b2")?.y).toBeCloseTo(-ft(5));
   });
+
+  it("Moving a twin onto the axis: from the other side", () => {
+    const next = moveBunker(withPair(), "b2", { x: ft(15), y: -ft(1) });
+    expect(find(next, "b2")?.y).toBeCloseTo(-ft(5));
+    expect(find(next, "b1")?.y).toBeCloseTo(ft(5));
+  });
+
+  it("Moving a twin onto the axis: a free drop near the 50 still stops one step short", () => {
+    const next = moveBunker(withPair(), "b1", { x: ft(15), y: ft(2) });
+    expect(find(next, "b1")?.y).toBeCloseTo(ft(5));
+  });
+
+  it("Moving a twin onto the axis: dragging across the 50 stops at it", () => {
+    const next = moveBunker(withPair(), "b1", { x: ft(15), y: -ft(20) });
+    expect(find(next, "b1")?.y).toBeCloseTo(ft(5));
+    expect(find(next, "b2")?.y).toBeCloseTo(-ft(5));
+  });
+
+  it("Moving a twin onto the axis: side to side", () => {
+    const next = moveBunker(withPair("mirror-x"), "b1", { x: 0, y: ft(20) });
+    expect(find(next, "b1")?.x).toBeCloseTo(ft(5));
+    expect(find(next, "b2")?.x).toBeCloseTo(-ft(5));
+  });
+
+  it("Moving a twin onto the axis: around the centre", () => {
+    const next = moveBunker(withPair("rotate-180"), "b1", { x: 0, y: ft(1) });
+    expect(find(next, "b1")).toMatchObject({ x: 0, y: ft(5) });
+    expect(find(next, "b2")?.y).toBeCloseTo(-ft(5));
+  });
+
+  it("Free placement", () => {
+    const next = moveBunker(withPair(), "b1", { x: 1.234, y: 5.678 });
+    expect(find(next, "b1")).toMatchObject({ x: 1.234, y: 5.678 });
+  });
+
+  it("A twinned bunker dropped just off the 50 is pushed out one snap step", () => {
+    const placed = addBunker(emptyLayout(), { ref: "std/can@1", x: 0, y: ft(4) }, ids());
+    expect(placed?.layout.bunkers.map((b) => b.y)).toEqual([ft(5), -ft(5)]);
+  });
 });
 
 describe("A person can change the layout's symmetry", () => {
@@ -143,6 +210,13 @@ describe("A person can change the layout's symmetry", () => {
     expect(find(next, "b2")?.x).toBeCloseTo(-ft(15));
     expect(find(next, "b2")?.y).toBeCloseTo(-ft(20));
     expect(find(next, "solo")).toEqual(loner);
+  });
+
+  it("Switching between symmetric modes repositions twins: a source on the new axis is unlinked", () => {
+    const placed = addBunker(emptyLayout(), { ref: "std/can@1", x: 0, y: ft(20) }, ids());
+    if (!placed) throw new Error("expected a bunker");
+    const next = setSymmetry(placed.layout, "mirror-x");
+    expect(find(next, "b2")).toMatchObject({ y: -ft(20), mirrorOf: null });
   });
 });
 

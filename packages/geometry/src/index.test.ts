@@ -1,10 +1,16 @@
 import { emptyLayout, type Layout } from "@breakline/schema";
 import { describe, expect, it } from "vitest";
-import { mirrorPlacement, moveBunker, snapToGrid } from "./index.js";
+import { mirrorPlacement, moveBunker, normaliseDegrees, snapToGrid } from "./index.js";
 
 describe("snapToGrid", () => {
   it("snaps to the nearest intersection", () => {
     expect(snapToGrid({ x: 4.4, y: -1.6 }, 3)).toEqual({ x: 3, y: -3 });
+  });
+});
+
+describe("normaliseDegrees", () => {
+  it("wraps any angle into [0, 360)", () => {
+    expect([-15, 0, 360, 725].map(normaliseDegrees)).toEqual([345, 0, 0, 5]);
   });
 });
 
@@ -16,8 +22,12 @@ describe("mirrorPlacement", () => {
       rot: 270,
     });
   });
-  it("mirrors across the long axis", () => {
-    expect(mirrorPlacement({ x: 2, y: 5, rot: 30 }, "mirror-x")).toEqual({ x: -2, y: 5, rot: 150 });
+  it("mirrors side to side, turning the twin to -rot", () => {
+    expect(mirrorPlacement({ x: 2, y: 5, rot: 30 }, "mirror-x")).toEqual({ x: -2, y: 5, rot: 330 });
+  });
+  it("mirrors across the 50, turning the twin to 180 - rot so a dorito faces its own end", () => {
+    expect(mirrorPlacement({ x: 2, y: 5, rot: 0 }, "mirror-y")).toEqual({ x: 2, y: -5, rot: 180 });
+    expect(mirrorPlacement({ x: 2, y: 5, rot: 30 }, "mirror-y")).toEqual({ x: 2, y: -5, rot: 150 });
   });
   it("returns null without symmetry", () => {
     expect(mirrorPlacement({ x: 2, y: 5, rot: 0 }, "none")).toBeNull();

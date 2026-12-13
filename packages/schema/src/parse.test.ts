@@ -5,7 +5,7 @@ import { parseLayout } from "./parse.js";
 const dorito = { id: "a", ref: "std/dorito@1", x: 3, y: 6, rot: 45, mirrorOf: null };
 
 describe("parseLayout", () => {
-  it("Export downloads valid JSON: an exported layout parses back to the same layout", () => {
+  it("Export downloads valid JSON: parsing the exported JSON gives the same layout", () => {
     const layout = { ...emptyLayout(), bunkers: [dorito] };
     const result = parseLayout(JSON.parse(JSON.stringify(layout)));
     expect(result).toEqual({ ok: true, layout });
@@ -31,9 +31,5 @@ describe("parseLayout", () => {
       reason: "newer-version",
       errors: [expect.stringMatching(/newer version/)],
     });
-  });
-
-  it("First visit starts empty: new layouts mirror across the 50", () => {
-    expect(emptyLayout().symmetry).toBe("mirror-y");
   });
 });

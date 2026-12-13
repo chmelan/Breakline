@@ -32,11 +32,15 @@ export const BunkerInstance = z.object({
 });
 export type BunkerInstance = z.infer<typeof BunkerInstance>;
 
+/** mirror-y = mirror across the 50, mirror-x = side to side, rotate-180 = around the centre. */
+export const Symmetry = z.enum(["none", "mirror-x", "mirror-y", "rotate-180"]);
+export type Symmetry = z.infer<typeof Symmetry>;
+
 export const Layout = z
   .object({
     schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
     field: Field,
-    symmetry: z.enum(["none", "mirror-x", "mirror-y", "rotate-180"]).default("mirror-y"),
+    symmetry: Symmetry.default("mirror-y"),
     bunkers: z.array(BunkerInstance),
   })
   .superRefine((layout, ctx) => {

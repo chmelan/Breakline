@@ -18,6 +18,11 @@ describe("Layout", () => {
     expect(Layout.parse(emptyLayout()).bunkers).toEqual([]);
   });
 
+  it("New layouts mirror across the 50", () => {
+    expect(emptyLayout().symmetry).toBe("mirror-y");
+    expect(Layout.parse({ ...emptyLayout(), symmetry: undefined }).symmetry).toBe("mirror-y");
+  });
+
   it("accepts mirrored bunkers", () => {
     const layout = { ...emptyLayout(), bunkers: [dorito("a", -6, 9), dorito("b", 6, -9, "a")] };
     expect(Layout.safeParse(layout).success).toBe(true);

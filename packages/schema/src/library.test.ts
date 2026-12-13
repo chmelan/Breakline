@@ -10,6 +10,15 @@ describe("Standard bunkers are available without an account", () => {
     }
   });
 
+  it("Every standard footprint is left-right symmetric, so twins can be made by turning", () => {
+    for (const { footprint, ref } of STANDARD_BUNKERS) {
+      if (footprint.shape !== "polygon") continue;
+      const key = ([x, y]: readonly [number, number]) => `${x.toFixed(6)},${y.toFixed(6)}`;
+      const points = new Set(footprint.points.map(key));
+      for (const [x, y] of footprint.points) expect(points.has(key([-x || 0, y])), ref).toBe(true);
+    }
+  });
+
   it("Standard references are unique", () => {
     const refs = STANDARD_BUNKERS.map((d) => d.ref);
     expect(new Set(refs).size).toBe(refs.length);
