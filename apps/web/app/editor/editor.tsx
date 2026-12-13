@@ -5,8 +5,19 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { BunkerList } from "./bunker-list";
 import { FieldCanvas } from "./field-canvas";
 import { feet } from "./format";
+import { actionForKey, keyBelongsToControl } from "./keyboard";
 import { BUNKER_DRAG_TYPE, Palette } from "./palette";
-import { editorReducer, initialEditorState, resolveDrag, viewLayout } from "./state";
+import { SelectedPanel } from "./selected-panel";
+import {
+  canRedo,
+  canUndo,
+  type EditorAction,
+  editorReducer,
+  initialEditorState,
+  resolveDrag,
+  viewLayout,
+} from "./state";
+import { Toolbar } from "./toolbar";
 import { fitViewport, screenToField } from "./viewport";
 
 const PADDING = 16;
@@ -53,6 +64,27 @@ export default function Editor() {
   const isFree = useAltKey();
   const [containerRef, containerWidth] = useWidth<HTMLDivElement>();
   const layout = viewLayout(state);
+  const selected = layout.bunkers.find((b) => b.id === state.selectedId);
+  const newIds = () => [crypto.randomUUID(), crypto.randomUUID()] as const;
+
+  const hasSelection = useRef(false);
+  useEffect(() => {
+    hasSelection.current = selected !== undefined;
+  }, [selected]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const action: EditorAction | null = actionForKey(e);
+      if (!action || keyBelongsToControl(e.target, action)) return;
+      // Without a selection, leave arrows, Backspace and the rest to the browser (e.g. scrolling).
+      const needsSelection = action.type !== "undo" && action.type !== "redo";
+      if (needsSelection && !hasSelection.current) return;
+      e.preventDefault();
+      dispatch(action);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const { field } = layout;
   const viewport = fitViewport(field, Math.max(MIN_WIDTH, containerWidth), PADDING);
 
@@ -62,14 +94,21 @@ export default function Editor() {
     e.preventDefault();
     const box = e.currentTarget.getBoundingClientRect();
     const at = screenToField({ x: e.clientX - box.left, y: e.clientY - box.top }, viewport);
-    const ids = [crypto.randomUUID(), crypto.randomUUID()] as const;
-    dispatch({ type: "place", ref, at, free: e.altKey, ids });
+    dispatch({ type: "place", ref, at, free: e.altKey, ids: newIds() });
   };
 
   return (
     <div className="grid gap-4 lg:grid-cols-[10rem_1fr_16rem]">
-      <Palette />
-      <div ref={containerRef} className="min-w-0 overflow-x-auto">
+      <Palette onAdd={(ref) => dispatch({ type: "placeNearCentre", ref, ids: newIds() })} />
+      <div ref={containerRef} className="min-w-0 space-y-2 overflow-x-auto">
+        <Toolbar
+          symmetry={layout.symmetry}
+          canUndo={canUndo(state)}
+          canRedo={canRedo(state)}
+          onUndo={() => dispatch({ type: "undo" })}
+          onRedo={() => dispatch({ type: "redo" })}
+          onSymmetry={(symmetry) => dispatch({ type: "setSymmetry", symmetry })}
+        />
         {containerWidth > 0 && (
           <div
             data-testid="field"
@@ -103,11 +142,22 @@ export default function Editor() {
           place freely.
         </p>
       </div>
-      <BunkerList
-        layout={layout}
-        selectedId={state.selectedId}
-        onSelect={(id) => dispatch({ type: "select", id })}
-      />
+      <div className="space-y-4">
+        {selected && (
+          <SelectedPanel
+            bunker={selected}
+            onRotateBy={(degrees) => dispatch({ type: "rotateBy", degrees })}
+            onRotateTo={(degrees) => dispatch({ type: "rotateTo", degrees })}
+            onNudge={(dx, dy) => dispatch({ type: "nudge", dx, dy })}
+            onDelete={() => dispatch({ type: "deleteSelected" })}
+          />
+        )}
+        <BunkerList
+          layout={layout}
+          selectedId={state.selectedId}
+          onSelect={(id) => dispatch({ type: "select", id })}
+        />
+      </div>
     </div>
   );
 }

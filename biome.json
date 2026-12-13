@@ -7,6 +7,8 @@
       "!**/.next",
       "!**/.turbo",
       "!**/coverage",
+      "!**/test-results",
+      "!**/playwright-report",
       "!**/next-env.d.ts",
       "!**/*.md",
       "!infra/helm/*/templates"
