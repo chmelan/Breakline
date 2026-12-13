@@ -1,0 +1,22 @@
+suite: Images are deployed by explicit tag
+templates:
+  - templates/api.yaml
+  - templates/web.yaml
+tests:
+  - it: Tag set
+    set:
+      image.tag: abc123
+    documentSelector: { path: "kind", value: Deployment, matchMany: true }
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: ^ghcr\.io/chmelan/breakline-(api|web):abc123$
+  # Helm stops at the first template that fails, and renders in a fixed order
+  # (reverse name order), so web.yaml is where a missing tag is reported.
+  - it: Tag missing
+    template: templates/web.yaml
+    set:
+      image.tag: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: image.tag is required

@@ -1,0 +1,51 @@
+# Image settings shared by the API and web app.
+image:
+  registry: ghcr.io/chmelan
+  # Required. Use the commit SHA CI tagged the images with.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+api:
+  replicas: 1
+  port: 3001
+  resources:
+    requests: { cpu: 50m, memory: 96Mi }
+    limits: { memory: 256Mi }
+  env: {}
+
+web:
+  replicas: 1
+  port: 3000
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 384Mi }
+  env: {}
+
+# Optional in-cluster Postgres. Off by default.
+postgres:
+  enabled: false
+  image: postgres:17-alpine
+  database: breakline
+  username: breakline
+  auth:
+    # Name of an existing Secret holding the password under `passwordKey`.
+    existingSecret: ""
+    passwordKey: password
+    # Plain password. Only for local clusters; use existingSecret elsewhere.
+    password: ""
+  storage:
+    size: 5Gi
+    storageClassName: ""
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 512Mi }
+
+ingress:
+  enabled: false
+  className: ""
+  # The site's host name. The API is served at api.<host>.
+  host: ""
+  annotations: {}
+  tls: false

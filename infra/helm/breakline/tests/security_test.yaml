@@ -1,0 +1,34 @@
+suite: Containers run unprivileged
+set:
+  image.tag: abc123
+  postgres.enabled: true
+  postgres.auth.password: test-only
+tests:
+  - it: Hardened security context (API)
+    template: templates/api.yaml
+    documentSelector: { path: kind, value: Deployment }
+    asserts: &hardened
+      - equal: { path: "spec.template.spec.securityContext.runAsNonRoot", value: true }
+      - equal:
+          {
+            path: "spec.template.spec.containers[0].securityContext.allowPrivilegeEscalation",
+            value: false,
+          }
+      - equal:
+          {
+            path: "spec.template.spec.containers[0].securityContext.readOnlyRootFilesystem",
+            value: true,
+          }
+      - contains:
+          {
+            path: "spec.template.spec.containers[0].securityContext.capabilities.drop",
+            content: ALL,
+          }
+  - it: Hardened security context (web)
+    template: templates/web.yaml
+    documentSelector: { path: kind, value: Deployment }
+    asserts: *hardened
+  - it: Hardened security context (database)
+    template: templates/postgres.yaml
+    documentSelector: { path: kind, value: StatefulSet }
+    asserts: *hardened

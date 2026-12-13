@@ -1,0 +1,17 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: breakline
+  namespace: argocd
+spec:
+  description: Breakline staging and production
+  sourceRepos:
+    - https://github.com/chmelan/Breakline.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: breakline-staging
+    - server: https://kubernetes.default.svc
+      namespace: breakline-prod
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace

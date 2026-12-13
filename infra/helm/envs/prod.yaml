@@ -1,0 +1,25 @@
+# Production. Synced by hand in Argo CD after a release is checked on staging.
+image:
+  # Promote by copying the tag staging runs once it looks good.
+  tag: "sha-23ee983fdb14efb1b16f43c30de83c4c1e063add"
+api:
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { memory: 384Mi }
+web:
+  resources:
+    requests: { cpu: 100m, memory: 192Mi }
+    limits: { memory: 512Mi }
+postgres:
+  enabled: true
+  auth:
+    existingSecret: breakline-postgres
+  storage:
+    size: 20Gi
+ingress:
+  enabled: true
+  className: traefik
+  host: breakline.example
+  tls: true
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt

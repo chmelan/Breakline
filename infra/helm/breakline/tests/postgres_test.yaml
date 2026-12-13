@@ -1,0 +1,44 @@
+suite: Bundled database is optional and never ships a default password
+templates:
+  - templates/postgres.yaml
+  - templates/api.yaml
+set:
+  image.tag: abc123
+tests:
+  - it: Database disabled
+    set:
+      postgres.enabled: false
+    asserts:
+      - hasDocuments: { count: 0 }
+        template: templates/postgres.yaml
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content: { name: DATABASE_URL }
+          any: true
+        template: templates/api.yaml
+        documentSelector: { path: "kind", value: Deployment }
+  - it: Database enabled with an existing secret
+    set:
+      postgres.enabled: true
+      postgres.auth.existingSecret: my-db-secret
+    asserts:
+      - hasDocuments: { count: 0 }
+        template: templates/postgres.yaml
+        documentSelector: { path: "kind", value: Secret, skipEmptyTemplates: true }
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "POSTGRES_PASSWORD")].valueFrom.secretKeyRef.name
+          value: my-db-secret
+        template: templates/postgres.yaml
+        documentSelector: { path: "kind", value: StatefulSet }
+      - equal:
+          path: spec.template.spec.containers[0].env[?(@.name == "DATABASE_PASSWORD")].valueFrom.secretKeyRef.name
+          value: my-db-secret
+        template: templates/api.yaml
+        documentSelector: { path: "kind", value: Deployment }
+  - it: Database enabled without a password
+    template: templates/postgres.yaml
+    set:
+      postgres.enabled: true
+    asserts:
+      - failedTemplate:
+          errorPattern: set postgres.auth.existingSecret or postgres.auth.password
