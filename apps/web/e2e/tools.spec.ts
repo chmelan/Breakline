@@ -63,8 +63,32 @@ test("Switching between symmetric modes repositions twins", async ({ page }) => 
   await dropBunker(page, "Dorito", 10, 30);
   await page.getByLabel("Symmetry").selectOption({ label: "Rotate around the centre" });
   await expect(item(page, "Dorito, x -10 ft, y -30 ft, 180°")).toBeVisible();
+  // Undo still works while the picker has focus.
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(page.getByLabel("Symmetry")).toHaveValue("mirror-y");
+  await expect(item(page, "Dorito, x 10 ft, y -30 ft, 180°")).toBeVisible();
+});
+
+test("Switching to none unlinks twins", async ({ page }) => {
+  await dropBunker(page, "Dorito", 10, 30);
   await page.getByLabel("Symmetry").selectOption({ label: "None" });
   await item(page, "Dorito, x 10 ft, y 30 ft, 0°").click();
   await page.keyboard.press("Delete");
   await expect(bunkerList(page).getByRole("listitem")).toHaveCount(1);
+});
+
+test("Set an exact rotation: values wrap into 0 to 359", async ({ page }) => {
+  await dropBunker(page, "Dorito", 10, 30);
+  const rotation = page.getByLabel("Rotation (degrees)");
+  await rotation.fill("370");
+  await rotation.press("Enter");
+  await expect(rotation).toHaveValue("10");
+  await expect(rotation).toBeFocused();
+  await expect(item(page, "Dorito, x 10 ft, y 30 ft, 10°")).toBeVisible();
+});
+
+test("Nudge with on-screen buttons", async ({ page }) => {
+  await dropBunker(page, "Dorito", 10, 30);
+  await page.getByRole("button", { name: "Nudge right" }).click();
+  await expect(item(page, "Dorito, x 10 ft, y 35 ft, 0°")).toBeVisible();
 });

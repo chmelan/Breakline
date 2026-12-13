@@ -1,4 +1,4 @@
-import type { EditorAction } from "./state";
+import { type EditorAction, ROTATE_STEP } from "./state";
 
 /**
  * The editor action for a key press, or null if the key does nothing here.
@@ -18,7 +18,7 @@ export const actionForKey = (e: {
   if (mod || e.altKey) return null;
   switch (key) {
     case "r":
-      return { type: "rotateBy", degrees: e.shiftKey ? -15 : 15 };
+      return { type: "rotateBy", degrees: e.shiftKey ? -ROTATE_STEP : ROTATE_STEP };
     case "arrowright":
       return { type: "nudge", dx: 0, dy: 1 };
     case "arrowleft":
@@ -37,7 +37,13 @@ export const actionForKey = (e: {
   }
 };
 
-/** Keys typed into a form field belong to that field, not the editor. */
-export const isTypingTarget = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+/**
+ * Whether a key press belongs to the focused form control rather than the editor. Text fields
+ * keep every key (including their own undo); a select keeps everything except undo and redo.
+ */
+export const keyBelongsToControl = (target: EventTarget | null, action: EditorAction): boolean => {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable || ["INPUT", "TEXTAREA"].includes(target.tagName)) return true;
+  if (target.tagName === "SELECT") return action.type !== "undo" && action.type !== "redo";
+  return false;
+};

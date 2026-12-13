@@ -113,6 +113,29 @@ describe("Changes can be undone and redone", () => {
     expect(bunker(state, "a").rot).toBe(20);
   });
 
+  it("a change that changes nothing is not recorded", () => {
+    const placed = withPair();
+    const pastBefore = placed.past.length;
+    let state = run(placed, { type: "rotateTo", degrees: 0 });
+    state = run(state, { type: "dragMove", id: "a", to: { x: ft(10), y: ft(30) }, free: false });
+    state = run(state, { type: "dragEnd" });
+    for (let i = 0; i < 30; i++) state = run(state, { type: "nudge", dx: 1, dy: 0 });
+    const atEdge = state.past.length;
+    state = run(state, { type: "nudge", dx: 1, dy: 0 });
+    expect(state.past.length).toBe(atEdge);
+    expect(atEdge).toBeLessThan(pastBefore + 30);
+  });
+
+  it("undo waits until a drag in progress is finished", () => {
+    const dragging = run(withPair(), {
+      type: "dragMove",
+      id: "a",
+      to: { x: ft(20), y: ft(20) },
+      free: false,
+    });
+    expect(run(dragging, { type: "undo" })).toBe(dragging);
+  });
+
   it("undoing a placement clears a selection that no longer exists", () => {
     const state = run(withPair(), { type: "undo" });
     expect(state.layout.bunkers).toEqual([]);
@@ -150,6 +173,19 @@ describe("A person can change the layout's symmetry", () => {
     const state = run(withPair(), { type: "setSymmetry", symmetry: "none" });
     expect(state.layout.symmetry).toBe("none");
     expect(state.layout.bunkers.every((b) => b.mirrorOf === null)).toBe(true);
+  });
+
+  it("Switching symmetry when a bunker sits on the new axis", () => {
+    const onAxis = run(initialEditorState(emptyLayout()), {
+      type: "place",
+      ref: "std/can@1",
+      at: { x: 0, y: ft(20) },
+      free: false,
+      ids: ["a", "b"],
+    });
+    const state = run(onAxis, { type: "setSymmetry", symmetry: "mirror-x" });
+    expect(bunker(state, "b")).toMatchObject({ mirrorOf: null });
+    expect(bunker(state, "b").y).toBeCloseTo(-ft(20));
   });
 
   it("Switching between symmetric modes repositions twins, and can be undone", () => {

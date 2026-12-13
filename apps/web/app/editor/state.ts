@@ -31,6 +31,11 @@ export interface EditorState {
   selectedId: string | null;
 }
 
+type Step = -1 | 0 | 1;
+
+/** Degrees one press of a rotate key or button turns a bunker. */
+export const ROTATE_STEP = 15;
+
 /** New ids travel in the action so the reducer stays pure: one for the bunker, one for a twin. */
 type Ids = readonly [string, string];
 
@@ -42,8 +47,8 @@ export type EditorAction =
   | { type: "dragEnd" }
   | { type: "rotateBy"; degrees: number }
   | { type: "rotateTo"; degrees: number }
-  /** Move the selected bunker one snap step; dx and dy are -1, 0 or 1 along field x and y. */
-  | { type: "nudge"; dx: number; dy: number }
+  /** Move the selected bunker one snap step along field x and/or y. */
+  | { type: "nudge"; dx: Step; dy: Step }
   | { type: "deleteSelected" }
   | { type: "setSymmetry"; symmetry: Symmetry }
   | { type: "undo" }
@@ -75,9 +80,15 @@ const idSource = (ids: Ids) => {
 const keepSelection = (layout: Layout, id: string | null) =>
   id !== null && layout.bunkers.some((b) => b.id === id) ? id : null;
 
-/** Record `next` as a new change: push the current layout onto undo and clear redo. */
+/** Layouts are small JSON documents, so comparing their JSON is a cheap, exact equality check. */
+const sameLayout = (a: Layout, b: Layout) => a === b || JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Record `next` as a new change: push the current layout onto undo and clear redo. A change that
+ * changes nothing (a nudge into the edge, a drag back to where it started) is not recorded.
+ */
 const commit = (state: EditorState, next: Layout, selectedId = state.selectedId): EditorState => {
-  if (next === state.layout) return state;
+  if (sameLayout(next, state.layout)) return { ...state, draft: null, selectedId };
   return {
     past: [...state.past, state.layout].slice(-HISTORY_LIMIT),
     layout: next,
@@ -96,6 +107,7 @@ export const nearestFreePoint = (layout: Layout): FieldPoint | null => {
   const step = snapStep(grid_m);
   const target = { x: 0, y: -grid_m };
   const taken = (p: FieldPoint) =>
+    // A bunker less than one snap step away counts as in the way (0.99 absorbs rounding).
     layout.bunkers.some((b) => Math.hypot(b.x - p.x, b.y - p.y) < step * 0.99);
   const takenTwin = (p: FieldPoint) => {
     const twin = mirrorPlacement({ ...p, rot: 0 }, layout.symmetry);
@@ -178,6 +190,7 @@ export const editorReducer = (state: EditorState, action: EditorAction): EditorS
         ? state
         : commit(state, setSymmetry(state.layout, action.symmetry));
     case "undo": {
+      if (state.draft) return state; // finish the drag first
       const previous = state.past.at(-1);
       if (!previous) return state;
       return {
@@ -189,6 +202,7 @@ export const editorReducer = (state: EditorState, action: EditorAction): EditorS
       };
     }
     case "redo": {
+      if (state.draft) return state;
       const [next, ...rest] = state.future;
       if (!next) return state;
       return {

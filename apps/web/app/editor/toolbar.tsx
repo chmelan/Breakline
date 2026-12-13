@@ -18,17 +18,28 @@ interface ToolbarProps {
   onSymmetry: (symmetry: Symmetry) => void;
 }
 
-const buttonClass =
-  "rounded border border-slate-300 bg-white px-2 py-1 text-sm hover:bg-slate-100 disabled:opacity-40";
+import { buttonClass } from "./ui";
 
 /** Undo, redo and the layout's symmetry. */
 export function Toolbar({ symmetry, canUndo, canRedo, onUndo, onRedo, onSymmetry }: ToolbarProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button type="button" className={buttonClass} disabled={!canUndo} onClick={onUndo}>
+      <button
+        type="button"
+        className={buttonClass}
+        disabled={!canUndo}
+        onClick={onUndo}
+        aria-keyshortcuts="Control+Z Meta+Z"
+      >
         Undo
       </button>
-      <button type="button" className={buttonClass} disabled={!canRedo} onClick={onRedo}>
+      <button
+        type="button"
+        className={buttonClass}
+        disabled={!canRedo}
+        onClick={onRedo}
+        aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
+      >
         Redo
       </button>
       <label className="ml-auto flex items-center gap-2 text-sm text-slate-700">

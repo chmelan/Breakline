@@ -5,7 +5,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { BunkerList } from "./bunker-list";
 import { FieldCanvas } from "./field-canvas";
 import { feet } from "./format";
-import { actionForKey, isTypingTarget } from "./keyboard";
+import { actionForKey, keyBelongsToControl } from "./keyboard";
 import { BUNKER_DRAG_TYPE, Palette } from "./palette";
 import { SelectedPanel } from "./selected-panel";
 import {
@@ -68,13 +68,14 @@ export default function Editor() {
   const newIds = () => [crypto.randomUUID(), crypto.randomUUID()] as const;
 
   const hasSelection = useRef(false);
-  hasSelection.current = selected !== undefined;
+  useEffect(() => {
+    hasSelection.current = selected !== undefined;
+  }, [selected]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (isTypingTarget(e.target)) return;
       const action: EditorAction | null = actionForKey(e);
-      if (!action) return;
+      if (!action || keyBelongsToControl(e.target, action)) return;
       // Without a selection, leave arrows, Backspace and the rest to the browser (e.g. scrolling).
       const needsSelection = action.type !== "undo" && action.type !== "redo";
       if (needsSelection && !hasSelection.current) return;
@@ -147,6 +148,7 @@ export default function Editor() {
             bunker={selected}
             onRotateBy={(degrees) => dispatch({ type: "rotateBy", degrees })}
             onRotateTo={(degrees) => dispatch({ type: "rotateTo", degrees })}
+            onNudge={(dx, dy) => dispatch({ type: "nudge", dx, dy })}
             onDelete={() => dispatch({ type: "deleteSelected" })}
           />
         )}
