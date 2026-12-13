@@ -4,8 +4,10 @@ import { emptyLayout } from "@breakline/schema";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { BunkerList } from "./bunker-list";
 import { FieldCanvas } from "./field-canvas";
-import { feet } from "./format";
+import { FieldSettings } from "./field-settings";
+import { distance, toDisplay, type Unit } from "./format";
 import { actionForKey, keyBelongsToControl } from "./keyboard";
+import { LayoutFile } from "./layout-file";
 import { BUNKER_DRAG_TYPE, Palette } from "./palette";
 import { SelectedPanel } from "./selected-panel";
 import {
@@ -17,6 +19,7 @@ import {
   resolveDrag,
   viewLayout,
 } from "./state";
+import { loadLayout, loadUnit, saveLayout, saveUnit } from "./storage";
 import { Toolbar } from "./toolbar";
 import { fitViewport, screenToField } from "./viewport";
 
@@ -60,7 +63,15 @@ const useWidth = <T extends HTMLElement>() => {
 };
 
 export default function Editor() {
-  const [state, dispatch] = useReducer(editorReducer, emptyLayout(), initialEditorState);
+  // The editor only renders in the browser (see editor-loader), so localStorage is there.
+  const [saved] = useState(() => loadLayout(window.localStorage));
+  const [state, dispatch] = useReducer(editorReducer, saved.layout, initialEditorState);
+  const [unit, setUnit] = useState<Unit>(() => loadUnit(window.localStorage));
+
+  // Save after every committed change. A drag in progress lives in state.draft, not state.layout,
+  // so this runs once when the drag ends.
+  useEffect(() => saveLayout(window.localStorage, state.layout), [state.layout]);
+  useEffect(() => saveUnit(window.localStorage, unit), [unit]);
   const isFree = useAltKey();
   const [containerRef, containerWidth] = useWidth<HTMLDivElement>();
   const layout = viewLayout(state);
@@ -113,7 +124,7 @@ export default function Editor() {
           <div
             data-testid="field"
             role="img"
-            aria-label={`${feet(field.length_m)} by ${feet(field.width_m)} ft field, ${feet(field.grid_m)} ft grid`}
+            aria-label={`${toDisplay(field.length_m, unit)} by ${distance(field.width_m, unit)} field, ${distance(field.grid_m, unit)} grid`}
             data-px-per-m={viewport.scale}
             data-padding={viewport.padding}
             data-width-m={field.width_m}
@@ -138,11 +149,16 @@ export default function Editor() {
           </div>
         )}
         <p className="mt-2 text-xs text-slate-500">
-          Drag bunkers onto the field. Positions snap to {feet(field.grid_m / 2)} ft; hold Alt to
-          place freely.
+          Drag bunkers onto the field. Positions snap to {distance(field.grid_m / 2, unit)}; hold
+          Alt to place freely.
         </p>
       </div>
       <div className="space-y-4">
+        {saved.problem && (
+          <p role="status" className="rounded bg-amber-50 p-2 text-sm text-amber-900">
+            {saved.problem}
+          </p>
+        )}
         {selected && (
           <SelectedPanel
             bunker={selected}
@@ -155,7 +171,20 @@ export default function Editor() {
         <BunkerList
           layout={layout}
           selectedId={state.selectedId}
+          unit={unit}
           onSelect={(id) => dispatch({ type: "select", id })}
+        />
+        <FieldSettings
+          layout={layout}
+          unit={unit}
+          problem={state.fieldProblem}
+          onResize={(size) => dispatch({ type: "resizeField", size })}
+          onUnit={setUnit}
+        />
+        <LayoutFile
+          layout={state.layout}
+          newLayout={emptyLayout}
+          onReplace={(next) => dispatch({ type: "replaceLayout", layout: next })}
         />
       </div>
     </div>

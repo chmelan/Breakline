@@ -6,6 +6,7 @@ import {
   mirrorPlacement,
   moveBunker,
   normaliseDegrees,
+  resizeField,
   rotateBunker,
   setSymmetry,
   snapPoint,
@@ -29,7 +30,13 @@ export interface EditorState {
   future: Layout[];
   draft: Layout | null;
   selectedId: string | null;
+  /** Why the last field resize was refused, until the next change. */
+  fieldProblem: FieldProblem | null;
 }
+
+export type FieldProblem =
+  | { reason: "invalid"; errors: string[] }
+  | { reason: "blocked"; blocking: string[] };
 
 type Step = -1 | 0 | 1;
 
@@ -51,6 +58,9 @@ export type EditorAction =
   | { type: "nudge"; dx: Step; dy: Step }
   | { type: "deleteSelected" }
   | { type: "setSymmetry"; symmetry: Symmetry }
+  | { type: "resizeField"; size: Pick<Layout["field"], "length_m" | "width_m" | "grid_m"> }
+  /** Replace the whole layout as one undoable change: New layout, or an imported file. */
+  | { type: "replaceLayout"; layout: Layout }
   | { type: "undo" }
   | { type: "redo" };
 
@@ -60,6 +70,7 @@ export const initialEditorState = (layout: Layout): EditorState => ({
   future: [],
   draft: null,
   selectedId: null,
+  fieldProblem: null,
 });
 
 /** The layout to draw: the drag in progress if there is one, else the committed layout. */
@@ -88,13 +99,15 @@ const sameLayout = (a: Layout, b: Layout) => a === b || JSON.stringify(a) === JS
  * changes nothing (a nudge into the edge, a drag back to where it started) is not recorded.
  */
 const commit = (state: EditorState, next: Layout, selectedId = state.selectedId): EditorState => {
-  if (sameLayout(next, state.layout)) return { ...state, draft: null, selectedId };
+  if (sameLayout(next, state.layout))
+    return { ...state, draft: null, selectedId, fieldProblem: null };
   return {
     past: [...state.past, state.layout].slice(-HISTORY_LIMIT),
     layout: next,
     future: [],
     draft: null,
     selectedId: keepSelection(next, selectedId),
+    fieldProblem: null,
   };
 };
 
@@ -189,6 +202,14 @@ export const editorReducer = (state: EditorState, action: EditorAction): EditorS
       return action.symmetry === state.layout.symmetry
         ? state
         : commit(state, setSymmetry(state.layout, action.symmetry));
+    case "resizeField": {
+      const result = resizeField(state.layout, action.size);
+      if (result.ok) return commit(state, result.layout);
+      const { ok: _ok, ...fieldProblem } = result;
+      return { ...state, fieldProblem };
+    }
+    case "replaceLayout":
+      return commit(state, action.layout, null);
     case "undo": {
       if (state.draft) return state; // finish the drag first
       const previous = state.past.at(-1);
@@ -199,6 +220,7 @@ export const editorReducer = (state: EditorState, action: EditorAction): EditorS
         future: [state.layout, ...state.future],
         draft: null,
         selectedId: keepSelection(previous, state.selectedId),
+        fieldProblem: null,
       };
     }
     case "redo": {
@@ -211,6 +233,7 @@ export const editorReducer = (state: EditorState, action: EditorAction): EditorS
         future: rest,
         draft: null,
         selectedId: keepSelection(next, state.selectedId),
+        fieldProblem: null,
       };
     }
   }

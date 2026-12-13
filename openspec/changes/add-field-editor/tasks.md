@@ -30,16 +30,16 @@
 
 ## 5. Field settings and units
 
-- [ ] 5.1 Write failing tests for the field size and display unit scenarios (reducer and Playwright); confirm they fail
-- [ ] 5.2 Add the field settings form with validation messages and the blocking-bunker message; verify the resize tests pass
-- [ ] 5.3 Add the feet/metres switch, stored as a preference; verify "Switch to metres" and "List shows positions in feet" pass
+- [x] 5.1 Write failing tests for the field size and display unit scenarios (reducer and Playwright); confirm they fail
+- [x] 5.2 Add the field settings form with validation messages and the blocking-bunker message; verify the resize tests pass
+- [x] 5.3 Add the feet/metres switch, stored as a preference; verify "Switch to metres" and "List shows positions in feet" pass
 
 ## 6. Saving
 
-- [ ] 6.1 Write failing `storage.ts` tests with an in-memory `Storage`, and Playwright steps for reload, new layout, export and import, all named after the `layout-storage` scenarios; confirm they fail
-- [ ] 6.2 Add `loadLayout` and `saveLayout` and wire autosave on every committed change; verify the reload and corrupt-data tests pass
-- [ ] 6.3 Add New layout with confirmation, Export and Import with the error list; verify every `layout-storage` scenario passes
-- [ ] 6.4 Update `README.md` with how to run the editor and the e2e tests locally on Linux or WSL; verify by following it from a clean clone
+- [x] 6.1 Write failing `storage.ts` tests with an in-memory `Storage`, and Playwright steps for reload, new layout, export and import, all named after the `layout-storage` scenarios; confirm they fail
+- [x] 6.2 Add `loadLayout` and `saveLayout` and wire autosave on every committed change; verify the reload and corrupt-data tests pass
+- [x] 6.3 Add New layout with confirmation, Export and Import with the error list; verify every `layout-storage` scenario passes
+- [x] 6.4 Update `README.md` with how to run the editor and the e2e tests locally on Linux or WSL; verify by following it from a clean clone
 
 ## Workflow follow-up
 
