@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BunkerDefinition } from "./bunker.js";
 import { findBunker, STANDARD_BUNKERS } from "./library.js";
+import { metresToFeet } from "./units.js";
 
 describe("Standard bunkers are available without an account", () => {
   it("Every standard bunker is valid", () => {
@@ -29,18 +30,44 @@ describe("Standard bunkers are available without an account", () => {
     expect(names).toEqual(
       expect.arrayContaining([
         "Dorito",
+        "Small dorito",
         "Snake",
         "Can",
         "Cake",
+        "Tall cake",
         "Temple",
-        "Brick",
+        "Mayan temple",
         "Giant brick",
-        "Maya",
-        "Mini A",
-        "Wing",
-        "Tree",
+        "Mini brick",
+        "Giant wing",
+        "Mini wing",
+        "Mini W",
+        "Pillar",
+        "Plus",
       ]),
     );
+  });
+
+  it("Sizes match the maintainer's models", () => {
+    const size = (ref: string) => {
+      const fp = findBunker(ref)?.footprint;
+      if (!fp) throw new Error(`missing ${ref}`);
+      const toFt = (m: number) => Math.round(metresToFeet(m) * 100) / 100;
+      if (fp.shape === "circle")
+        return { diameter: toFt(fp.radius_m * 2), height: toFt(fp.height_m) };
+      const xs = fp.points.map(([x]) => x);
+      const ys = fp.points.map(([, y]) => y);
+      return {
+        across: toFt(Math.max(...xs) - Math.min(...xs)),
+        along: toFt(Math.max(...ys) - Math.min(...ys)),
+        height: toFt(fp.height_m),
+      };
+    };
+    expect(size("std/giant-brick@1")).toEqual({ across: 5, along: 10, height: 5 });
+    expect(size("std/snake@1")).toEqual({ across: 1.67, along: 10, height: 2.33 });
+    expect(size("std/can@1")).toEqual({ diameter: 4, height: 6.5 });
+    expect(size("std/plus@1")).toEqual({ across: 12, along: 12, height: 5 });
+    expect(size("std/dorito@1")).toEqual({ across: 5.52, along: 4.91, height: 4.59 });
   });
 });
 

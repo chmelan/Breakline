@@ -6,7 +6,7 @@ Breakline's home page shows a static picture of an empty field. Phase 1 of the r
 
 ## What Changes
 
-- A library of standard bunkers (dorito, snake, can, cake, temple, brick, giant brick, Maya, mini A, wing, tree) with generic names and approximate footprints, shipped as data in `@breakline/schema`.
+- A library of 15 standard bunkers (dorito, small dorito, snake, can, pillar, cake, tall cake, temple, Mayan temple, giant brick, mini brick, giant wing, mini wing, mini W, plus) with generic names and footprints measured from the maintainer's 3D models, shipped as data in `@breakline/schema`.
 - Pure layout operations in `@breakline/geometry`: add, move, rotate and delete a bunker, keep its twin in step, change symmetry, and resize the field.
 - New layouts default to mirroring across the 50 (`mirror-y`), the way speedball fields are built, instead of `rotate-180`. The schema shape does not change, so no `schemaVersion` bump.
 - An interactive 2D editor at `/` (replacing the static preview): a top-down field with a grid, a bunker palette, drag to place and move with snapping, rotate, delete, automatic twins, undo and redo, keyboard controls, and a list of placed bunkers.

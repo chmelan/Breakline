@@ -20,7 +20,11 @@ The system SHALL ship a library of standard bunker types, each with a generic na
 
 #### Scenario: The common speedball shapes are present
 - **WHEN** the standard library is loaded
-- **THEN** it contains a dorito, snake, can, cake, temple, brick, giant brick, Maya, mini A, wing and tree
+- **THEN** it contains a dorito, small dorito, snake, can, pillar, cake, tall cake, temple, Mayan temple, giant brick, mini brick, giant wing, mini wing, mini W and plus
+
+#### Scenario: Sizes match the maintainer's models
+- **WHEN** a standard bunker's footprint is measured
+- **THEN** its width, length and height match the maintainer's 3D model of that bunker to within 0.01 ft
 
 ### Requirement: A placed bunker refers to a library entry by reference
 

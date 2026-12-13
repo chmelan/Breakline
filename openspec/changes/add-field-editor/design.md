@@ -18,7 +18,7 @@
 - Server-side saving, accounts, sharing links, the gallery (Phase 2 and 3).
 - Custom bunkers and bunker editing (Phase 2 library work).
 - Bunker-to-bunker collision checks, multi-select, copy and paste, touch gestures beyond what Konva gives by default, printing.
-- Accurate bunker dimensions. The first footprints are reasonable guesses to be corrected (see Open Questions).
+- Exact 3D shapes. Footprints are flat outlines with one height; the models themselves feed the 3D view in Phase 3.
 
 ## Decisions
 
@@ -48,21 +48,27 @@
 | `loadLayout(storage)`, `saveLayout(storage, layout)` in `apps/web/app/editor/storage.ts`, with an in-memory `Storage` | First visit, reload, corrupt saved data |
 | Playwright `apps/web/e2e/editor.spec.ts` against the built app | Drop from palette, twin follows a drag, keyboard controls, reload keeps the layout, export then import, unit switch, the text list |
 
-### Starting bunker footprints (guesses, metres in code)
+### Bunker footprints (from Nick's Fusion 360 models)
+
+Measured from OBJ exports where 1 mm in the model is 1 ft. Rounded corners are squared off; height is the tallest point. Triangles point along +y at rotation 0, with their origin at the model's origin (near the centroid).
 
 | Bunker | Shape | Size (ft) | Height (ft) |
 | --- | --- | --- | --- |
-| Dorito | triangle | 5 base x 4 deep | 3 |
-| Snake | rectangle | 10 x 2.5 | 2.5 |
-| Can | circle | 4 diameter | 5 |
-| Cake | circle | 7 diameter | 3.5 |
-| Temple | rectangle | 5 x 5 | 4 |
-| Brick | rectangle | 4 x 2.5 | 3 |
-| Giant brick | rectangle | 8 x 3 | 5 |
-| Maya | rectangle | 8 x 4 | 5 |
-| Mini A | triangle | 5 base x 3 deep | 3 |
-| Wing | rectangle | 6 x 2 | 6.5 |
-| Tree | circle | 2.5 diameter | 8 |
+| Dorito | triangle | 5.52 base x 4.91 deep | 4.59 |
+| Small dorito | triangle | 3.52 base x 3.18 deep | 3 |
+| Cake | triangle | 3.26 base x 2.96 deep | 3.33 |
+| Tall cake | triangle | 3.26 base x 2.96 deep | 5 |
+| Snake | rectangle | 1.67 x 10 | 2.33 |
+| Can | circle | 4 diameter | 6.5 |
+| Pillar | circle | 3 diameter | 5 |
+| Temple | rectangle | 4.72 x 4.72 | 5 |
+| Mayan temple | rectangle | 4.8 x 4.8 | 7 |
+| Giant brick | rectangle | 5 x 10 | 5 |
+| Mini brick | rectangle | 3 x 5 | 4 |
+| Giant wing | rectangle | 5 x 5 | 8 |
+| Mini wing | rectangle | 3 x 4 | 6.34 |
+| Mini W | rectangle | 1.67 x 8 | 5 |
+| Plus | plus | 12 x 12, arms 2.5 wide | 5 |
 
 ### Delivery as pull requests
 
@@ -78,14 +84,10 @@ Each PR targets `main` and is opened after the previous one merges, so none are 
 
 - [Canvas is opaque to tests and screen readers] → The bunker list and on-screen controls cover every action; Playwright asserts on the list.
 - [`localStorage` is per browser and can be cleared] → Export gives a real file; the page says that saving is local until accounts arrive.
-- [Footprint guesses are wrong] → They are data in one file; fixing them is a `size:s` issue. Layouts store references, not sizes, so corrections apply to existing layouts. Because references are versioned (`@1`), a later change can publish `@2` if a correction should not alter old layouts.
+- [Footprints are simplified outlines] → They are data in one file; refining them is a `size:s` issue. Layouts store references, not sizes, so corrections apply to existing layouts. Because references are versioned (`@1`), a later change can publish `@2` if a correction should not alter old layouts.
 - [Playwright adds about a minute to CI] → Separate job running in parallel with the existing checks, Chromium only.
 - [Changing the default symmetry] → No layouts have been saved anywhere yet, so nothing existing changes.
 
 ## Migration Plan
 
 No stored data exists yet. Each PR is reverted on its own if needed. The static preview at `/` is replaced in PR 3.
-
-## Open Questions
-
-- Real dimensions for the standard bunkers. Nick (a player) can correct the table above during review of PR 2, or later as issues.
