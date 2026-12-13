@@ -19,11 +19,11 @@ describe("The editor shows the field to scale", () => {
     expect(lines.fifty).toBe(0);
   });
 
-  it("the field's length runs left to right, home end on the left, +x up", () => {
+  it("the field's length runs left to right, home end on the left, +x down (not mirrored)", () => {
     const L = DEFAULT_FIELD.length_m;
     const W = DEFAULT_FIELD.width_m;
     expect(fieldToScreen({ x: 0, y: -L / 2 }, vp)).toEqual({ x: 20, y: 20 + (W / 2) * 10 });
-    expect(fieldToScreen({ x: W / 2, y: L / 2 }, vp)).toEqual({ x: 20 + L * 10, y: 20 });
+    expect(fieldToScreen({ x: -W / 2, y: L / 2 }, vp)).toEqual({ x: 20 + L * 10, y: 20 });
   });
 
   it("screenToField undoes fieldToScreen", () => {
@@ -50,7 +50,7 @@ describe("The editor shows the field to scale", () => {
     expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(ft(20 / 12) * 10);
   });
 
-  it("a positive rotation turns a bunker clockwise on screen", () => {
+  it("a positive rotation turns a bunker clockwise, seen from above", () => {
     const dorito = findBunker("std/dorito@1");
     if (!dorito) throw new Error("no dorito");
     const shape = footprintToScreen(dorito.footprint, { x: 0, y: 0, rot: 90 }, vp);

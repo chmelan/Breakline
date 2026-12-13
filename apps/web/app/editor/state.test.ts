@@ -1,11 +1,12 @@
 import { emptyLayout, feetToMetres as ft } from "@breakline/schema";
 import { describe, expect, it } from "vitest";
-import { type EditorState, editorReducer, initialEditorState, viewLayout } from "./state";
-
-const counter = () => {
-  let n = 0;
-  return () => `id${++n}`;
-};
+import {
+  type EditorState,
+  editorReducer,
+  initialEditorState,
+  resolveDrag,
+  viewLayout,
+} from "./state";
 
 /** The bunker at `i`, failing the test if it is missing. */
 const at = (state: EditorState, i: number) => {
@@ -20,7 +21,7 @@ const placeDorito = (state: EditorState, x = ft(10), y = ft(30)) =>
     ref: "std/dorito@1",
     at: { x, y },
     free: false,
-    newId: counter(),
+    ids: ["id1", "id2"],
   });
 
 describe("A person can place a bunker from the library", () => {
@@ -48,6 +49,29 @@ describe("Twins follow the layout's symmetry", () => {
   it("Placing adds a twin across the 50", () => {
     const state = placeDorito(initialEditorState(emptyLayout()));
     expect(state.layout.bunkers).toHaveLength(2);
+    expect(at(state, 1)).toMatchObject({ mirrorOf: "id1", rot: 180 });
+    expect(at(state, 1).x).toBeCloseTo(ft(10));
+    expect(at(state, 1).y).toBeCloseTo(-ft(30));
+  });
+
+  it("Moving a twin moves its partner: dragging the twin moves the source", () => {
+    let state = placeDorito(initialEditorState(emptyLayout()));
+    state = editorReducer(state, {
+      type: "dragMove",
+      id: "id2",
+      to: { x: ft(20), y: -ft(40) },
+      free: false,
+    });
+    state = editorReducer(state, { type: "dragEnd" });
+    expect(at(state, 0).x).toBeCloseTo(ft(20));
+    expect(at(state, 0).y).toBeCloseTo(ft(40));
+  });
+
+  it("resolveDrag shows where a drag would land: snapped and kept off the 50", () => {
+    const state = placeDorito(initialEditorState(emptyLayout()));
+    const p = resolveDrag(state, "id1", { x: ft(11), y: ft(1) }, false);
+    expect(p.x).toBeCloseTo(ft(10));
+    expect(p.y).toBeCloseTo(ft(5));
   });
 
   it("Moving a twin moves its partner, live while dragging and once on drop", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { findBunker, type Layout } from "@breakline/schema";
+import { type BunkerInstance, findBunker, type Layout } from "@breakline/schema";
 import type Konva from "konva";
 import type { ReactNode } from "react";
 import { Circle, Group, Layer, Line, Rect, Stage, Text } from "react-konva";
@@ -43,7 +43,7 @@ export function FieldCanvas({
 }: FieldCanvasProps) {
   const { width, height } = stageSize(viewport);
   const { field } = layout;
-  const topLeft = fieldToScreen({ x: field.width_m / 2, y: -field.length_m / 2 }, viewport);
+  const topLeft = fieldToScreen({ x: -field.width_m / 2, y: -field.length_m / 2 }, viewport);
   const grid = gridLines(field);
   const fiftyX = fieldToScreen({ x: 0, y: 0 }, viewport).x;
   const fieldW = field.length_m * viewport.scale;
@@ -81,13 +81,13 @@ export function FieldCanvas({
         />
         <Rect x={topLeft.x - 6} y={topLeft.y} width={6} height={fieldH} fill="#2563eb" />
         <Rect x={topLeft.x + fieldW} y={topLeft.y} width={6} height={fieldH} fill="#dc2626" />
-        <Text x={topLeft.x + 4} y={topLeft.y + 4} text="Home" fill="#ffffffcc" fontSize={12} />
+        <Text x={topLeft.x + 4} y={topLeft.y + 4} text="Home end" fill="#ffffffcc" fontSize={12} />
         <Text
-          x={topLeft.x + fieldW - 40}
+          x={topLeft.x + fieldW - 64}
           y={topLeft.y + 4}
-          width={36}
+          width={60}
           align="right"
-          text="Far"
+          text="Far end"
           fill="#ffffffcc"
           fontSize={12}
         />
@@ -112,7 +112,7 @@ export function FieldCanvas({
 }
 
 interface BunkerShapeProps {
-  bunker: Layout["bunkers"][number];
+  bunker: BunkerInstance;
   viewport: Viewport;
   selected: boolean;
   resolveDrag: (to: { x: number; y: number }) => { x: number; y: number };
@@ -149,6 +149,12 @@ function BunkerShape({
       <>
         <Circle radius={PLACEHOLDER_RADIUS_M * viewport.scale} {...style} dash={[4, 3]} />
         <Text x={-4} y={-6} text="?" fontSize={12} fill="#000" />
+        <Text
+          y={PLACEHOLDER_RADIUS_M * viewport.scale + 2}
+          text={bunker.ref}
+          fontSize={10}
+          fill="#fff"
+        />
       </>
     );
   } else {

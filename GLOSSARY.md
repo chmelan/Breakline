@@ -4,7 +4,8 @@ Shared words for Breakline. Use these in code, issues, specs and PRs.
 
 - **Field**: the playing area, a rectangle measured in metres with its origin at the centre. Has a length (along, between the start boxes), a width (across) and a grid size.
 - **The 50**: the centre line across the field, halfway between the start boxes. Players call it "the 50" whatever the field's length.
-- **Start box ends**: the two short edges of the field where each team starts a point. The **home end** is the negative-y end.
+- **Start box ends**: the two short edges of the field where each team starts a point. The **home end** is the negative-y end, drawn on the left; the **far end** is the positive-y end.
+- **Top-down view**: the editor draws the field from above without mirroring: the length runs left to right, +x (across) points down, and a positive rotation turns a bunker clockwise.
 - **Layout**: one arrangement of bunkers on a field, stored as a versioned JSON document (`Layout` in `@breakline/schema`).
 - **Bunker type** (code: `BunkerDefinition`): a kind of obstacle in the library, such as a dorito, identified by a versioned reference like `std/dorito@1`.
 - **Bunker** (code: `BunkerInstance`): one bunker placed in a layout, with an id, a reference to its bunker type, a position and a rotation.

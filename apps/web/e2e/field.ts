@@ -1,6 +1,6 @@
+import { feetToMetres } from "@breakline/schema";
 import type { Locator, Page } from "@playwright/test";
-
-const FOOT = 0.3048;
+import { fieldToScreen } from "../app/editor/viewport";
 
 /** The canvas wrapper, which exposes the scale it draws at so tests can aim at field positions. */
 export const fieldArea = (page: Page): Locator => page.getByTestId("field");
@@ -11,14 +11,13 @@ export const pagePoint = async (page: Page, xFt: number, yFt: number) => {
   const box = await field.boundingBox();
   if (!box) throw new Error("field is not visible");
   const num = async (name: string) => Number(await field.getAttribute(name));
-  const scale = await num("data-px-per-m");
-  const padding = await num("data-padding");
-  const width = await num("data-width-m");
-  const length = await num("data-length-m");
-  return {
-    x: box.x + padding + (yFt * FOOT + length / 2) * scale,
-    y: box.y + padding + (width / 2 - xFt * FOOT) * scale,
+  const viewport = {
+    scale: await num("data-px-per-m"),
+    padding: await num("data-padding"),
+    field: { width_m: await num("data-width-m"), length_m: await num("data-length-m"), grid_m: 1 },
   };
+  const p = fieldToScreen({ x: feetToMetres(xFt), y: feetToMetres(yFt) }, viewport);
+  return { x: box.x + p.x, y: box.y + p.y };
 };
 
 /** Position relative to the field element, for dragAndDrop's targetPosition. */

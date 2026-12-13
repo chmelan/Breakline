@@ -45,6 +45,14 @@ test("Moving a twin moves its partner", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("Moving a twin moves its partner: dragging the twin", async ({ page }) => {
+  await dropBunker(page, "Giant brick", 10, 30);
+  await dragOnField(page, [10, -30], [-20, -40]);
+  await expect(
+    bunkerList(page).getByRole("button", { name: /Giant brick, x -20 ft, y 40 ft/ }),
+  ).toBeVisible();
+});
+
 test("Choosing in the list selects on the field", async ({ page }) => {
   await dropBunker(page, "Can", 10, 30);
   const twin = bunkerList(page).getByRole("button", { name: /y -30 ft/ });

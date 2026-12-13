@@ -1,7 +1,7 @@
 import { addBunker, isOnField, moveBunker, snapPoint } from "@breakline/geometry";
 import type { Layout } from "@breakline/schema";
 
-type FieldPoint = { x: number; y: number };
+export type FieldPoint = { x: number; y: number };
 
 /**
  * Everything the editor knows. `layout` is the last committed layout; `draft` holds the layout
@@ -14,7 +14,7 @@ export interface EditorState {
 }
 
 export type EditorAction =
-  | { type: "place"; ref: string; at: FieldPoint; free: boolean; newId: () => string }
+  | { type: "place"; ref: string; at: FieldPoint; free: boolean; ids: readonly [string, string] }
   | { type: "select"; id: string | null }
   | { type: "dragMove"; id: string; to: FieldPoint; free: boolean }
   | { type: "dragEnd" };
@@ -37,7 +37,9 @@ export const editorReducer = (state: EditorState, action: EditorAction): EditorS
       // Check the drop point itself: snapping could pull a point just past the edge back on.
       if (!isOnField(action.at, state.layout.field)) return state;
       const at = snapUnlessFree(action.at, action.free, state.layout.field.grid_m);
-      const placed = addBunker(state.layout, { ref: action.ref, ...at }, action.newId);
+      // Ids come in with the action so the reducer stays pure: one for the bunker, one for a twin.
+      const ids = [...action.ids];
+      const placed = addBunker(state.layout, { ref: action.ref, ...at }, () => ids.shift() ?? "");
       if (!placed) return state;
       return { ...state, layout: placed.layout, draft: null, selectedId: placed.id };
     }

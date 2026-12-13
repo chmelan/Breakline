@@ -1,9 +1,10 @@
 "use client";
 
-import { emptyLayout, metresToFeet } from "@breakline/schema";
+import { emptyLayout } from "@breakline/schema";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { BunkerList } from "./bunker-list";
 import { FieldCanvas } from "./field-canvas";
+import { feet } from "./format";
 import { BUNKER_DRAG_TYPE, Palette } from "./palette";
 import { editorReducer, initialEditorState, resolveDrag, viewLayout } from "./state";
 import { fitViewport, screenToField } from "./viewport";
@@ -54,7 +55,6 @@ export default function Editor() {
   const layout = viewLayout(state);
   const { field } = layout;
   const viewport = fitViewport(field, Math.max(MIN_WIDTH, containerWidth), PADDING);
-  const ft = (m: number) => Math.round(metresToFeet(m));
 
   const onDrop = (e: React.DragEvent<HTMLDivElement>) => {
     const ref = e.dataTransfer.getData(BUNKER_DRAG_TYPE);
@@ -62,18 +62,19 @@ export default function Editor() {
     e.preventDefault();
     const box = e.currentTarget.getBoundingClientRect();
     const at = screenToField({ x: e.clientX - box.left, y: e.clientY - box.top }, viewport);
-    dispatch({ type: "place", ref, at, free: e.altKey, newId: () => crypto.randomUUID() });
+    const ids = [crypto.randomUUID(), crypto.randomUUID()] as const;
+    dispatch({ type: "place", ref, at, free: e.altKey, ids });
   };
 
   return (
     <div className="grid gap-4 lg:grid-cols-[10rem_1fr_16rem]">
       <Palette />
-      <div ref={containerRef} className="min-w-0">
+      <div ref={containerRef} className="min-w-0 overflow-x-auto">
         {containerWidth > 0 && (
           <div
             data-testid="field"
             role="img"
-            aria-label={`${ft(field.length_m)} by ${ft(field.width_m)} ft field, ${ft(field.grid_m)} ft grid`}
+            aria-label={`${feet(field.length_m)} by ${feet(field.width_m)} ft field, ${feet(field.grid_m)} ft grid`}
             data-px-per-m={viewport.scale}
             data-padding={viewport.padding}
             data-width-m={field.width_m}
@@ -98,7 +99,7 @@ export default function Editor() {
           </div>
         )}
         <p className="mt-2 text-xs text-slate-500">
-          Drag bunkers onto the field. Positions snap to {ft(field.grid_m / 2)} ft; hold Alt to
+          Drag bunkers onto the field. Positions snap to {feet(field.grid_m / 2)} ft; hold Alt to
           place freely.
         </p>
       </div>

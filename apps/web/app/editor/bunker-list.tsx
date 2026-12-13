@@ -17,7 +17,7 @@ export function BunkerList({ layout, selectedId, onSelect }: BunkerListProps) {
         Placed ({layout.bunkers.length})
       </h2>
       {layout.bunkers.length === 0 && (
-        <p className="text-sm text-slate-500">Drag a bunker from the list onto the field.</p>
+        <p className="text-sm text-slate-500">Drag a bunker from Bunkers onto the field.</p>
       )}
       <ol aria-label="Placed bunkers" className="space-y-1">
         {layout.bunkers.map((b) => (

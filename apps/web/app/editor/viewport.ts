@@ -3,8 +3,10 @@ import type { Footprint, Layout } from "@breakline/schema";
 type FieldSize = Pick<Layout["field"], "width_m" | "length_m" | "grid_m">;
 
 /**
- * How the field maps onto the screen. The field's length runs left to right with the home end
- * on the left, and +x (across) points up. `scale` is pixels per metre.
+ * How the field maps onto the screen: a top-down view, not mirrored. The field's length runs
+ * left to right with the home end on the left (+y to the right), and +x (across) points down,
+ * so turning from +x towards +y is anticlockwise as it is when you look down on the field.
+ * `scale` is pixels per metre.
  */
 export interface Viewport {
   field: FieldSize;
@@ -31,11 +33,11 @@ export const stageSize = (vp: Viewport) => ({
 
 export const fieldToScreen = (p: { x: number; y: number }, vp: Viewport): ScreenPoint => ({
   x: vp.padding + (p.y + vp.field.length_m / 2) * vp.scale,
-  y: vp.padding + (vp.field.width_m / 2 - p.x) * vp.scale,
+  y: vp.padding + (p.x + vp.field.width_m / 2) * vp.scale,
 });
 
 export const screenToField = (q: ScreenPoint, vp: Viewport): { x: number; y: number } => ({
-  x: vp.field.width_m / 2 - (q.y - vp.padding) / vp.scale,
+  x: (q.y - vp.padding) / vp.scale - vp.field.width_m / 2,
   y: (q.x - vp.padding) / vp.scale - vp.field.length_m / 2,
 });
 
@@ -59,7 +61,7 @@ export type ScreenShape =
   | { kind: "circle"; x: number; y: number; radius: number };
 
 /**
- * A bunker's outline in screen pixels. A positive rotation turns it clockwise on screen.
+ * A bunker's outline in screen pixels. A positive rotation turns it clockwise, seen from above.
  * Polygon points come back flat ([x0, y0, x1, y1, ...]), the form Konva's Line takes.
  */
 export const footprintToScreen = (
@@ -76,7 +78,7 @@ export const footprintToScreen = (
   return {
     kind: "polygon",
     points: footprint.points.flatMap(([bx, by]) => {
-      const q = fieldToScreen({ x: at.x + bx * cos - by * sin, y: at.y + bx * sin + by * cos }, vp);
+      const q = fieldToScreen({ x: at.x + bx * cos + by * sin, y: at.y - bx * sin + by * cos }, vp);
       return [q.x, q.y];
     }),
   };
