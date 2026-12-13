@@ -36,7 +36,7 @@ export const Layout = z
   .object({
     schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
     field: Field,
-    symmetry: z.enum(["none", "mirror-x", "mirror-y", "rotate-180"]).default("rotate-180"),
+    symmetry: z.enum(["none", "mirror-x", "mirror-y", "rotate-180"]).default("mirror-y"),
     bunkers: z.array(BunkerInstance),
   })
   .superRefine((layout, ctx) => {
@@ -75,7 +75,7 @@ export type Layout = z.infer<typeof Layout>;
 export const emptyLayout = (): Layout => ({
   schemaVersion: CURRENT_SCHEMA_VERSION,
   field: { ...DEFAULT_FIELD, surface: "turf" },
-  symmetry: "rotate-180",
+  symmetry: "mirror-y",
   bunkers: [],
 });
 

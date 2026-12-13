@@ -27,6 +27,7 @@ describe("mirrorPlacement", () => {
 describe("moveBunker", () => {
   const base: Layout = {
     ...emptyLayout(),
+    symmetry: "rotate-180",
     bunkers: [
       { id: "a", ref: "std/dorito@1", x: 1, y: 1, rot: 0, mirrorOf: null },
       { id: "b", ref: "std/dorito@1", x: -1, y: -1, rot: 180, mirrorOf: "a" },
