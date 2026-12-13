@@ -1,7 +1,8 @@
 import { type BunkerInstance, Field, type Layout, type Symmetry } from "@breakline/schema";
 import { mirrorPlacement, normaliseDegrees, type Point, snapToGrid } from "./primitives.js";
 
-type FieldSize = Pick<Layout["field"], "width_m" | "length_m" | "grid_m">;
+/** The parts of a field a person can resize. */
+export type FieldSize = Pick<Layout["field"], "width_m" | "length_m" | "grid_m">;
 
 /** Distance positions round to while placing: half the grid. */
 export const snapStep = (grid_m: number): number => grid_m / 2;

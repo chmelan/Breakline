@@ -11,9 +11,12 @@ export const DEFAULT_FIELD = {
   grid_m: feetToMetres(10),
 } as const;
 
+/** The longest a field side can be, in metres. */
+export const FIELD_MAX_M = 200;
+
 export const Field = z.object({
-  width_m: z.number().positive().max(200),
-  length_m: z.number().positive().max(200),
+  width_m: z.number().positive().max(FIELD_MAX_M),
+  length_m: z.number().positive().max(FIELD_MAX_M),
   grid_m: z.number().positive(),
   surface: z.enum(["turf", "grass", "dirt", "indoor"]).default("turf"),
 });

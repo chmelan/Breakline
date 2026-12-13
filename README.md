@@ -10,7 +10,7 @@ Breakline is a free, open source designer for paintball and speedball field layo
 
 The project is also an experiment in agent-driven development. Agents triage issues, implement fixes and review pull requests, and a weekly agent swarm looks for improvements. A human approves every merge.
 
-Status: early development (Phase 0, foundations).
+Status: early development (Phase 1, field editor). The editor saves layouts in your browser for now; accounts come later.
 
 ## Development
 
@@ -22,6 +22,20 @@ pnpm dev        # web on :3000, API on :3001
 pnpm test       # unit tests for every package
 pnpm lint       # Biome lint and format check
 ```
+
+Open http://localhost:3000 for the field editor. Drag bunkers from the left onto the field, and use Export to keep a copy of a layout as a JSON file.
+
+### End-to-end tests (Linux or WSL)
+
+On Windows, run these inside WSL and keep the repo in your Linux home (for example `~/code/breakline`), not under `/mnt/c`, which is much slower.
+
+```sh
+pnpm --filter @breakline/web exec playwright install --with-deps chromium   # once
+pnpm --filter @breakline/web build
+pnpm --filter @breakline/web test:e2e
+```
+
+`test:e2e` starts the built app on port 3100 and drives it in a headless Chromium.
 
 Run the whole stack in containers:
 
