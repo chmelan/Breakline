@@ -16,12 +16,12 @@
 ## 3. Environments
 
 - [x] 3.1 Argo CD AppProject and staging/production Applications; verify the Argo CD check passes
-- [ ] 3.2 `infra/k3d/up.sh` and `down.sh`; verify by running it and getting `{"status":"ok"}` from the API through the cluster
+- [x] 3.2 `infra/k3d/up.sh` and `down.sh`; verify by running it and getting `{"status":"ok"}` from the API through the cluster
 
 ## 4. CI and docs
 
-- [ ] 4.1 Add a chart job to `ci.yml` running helm lint, helm-unittest and kubeconform; verify it passes on the PR
-- [ ] 4.2 `infra/README.md` explaining local cluster, environments and bootstrap; verify by following it on a fresh k3d cluster
+- [x] 4.1 Add a chart job to `ci.yml` running helm lint, helm-unittest and kubeconform; verify it passes on the PR
+- [x] 4.2 `infra/README.md` explaining local cluster, environments and bootstrap; verify by following it on a fresh k3d cluster
 
 ## Workflow follow-up
 
