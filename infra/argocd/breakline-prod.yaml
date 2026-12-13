@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: breakline-prod
+  namespace: argocd
+spec:
+  project: breakline
+  source:
+    repoURL: https://github.com/chmelan/Breakline.git
+    targetRevision: main
+    path: infra/helm/breakline
+    helm:
+      releaseName: breakline
+      valueFiles:
+        - ../envs/prod.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: breakline-prod
+  # No automated sync: a maintainer clicks Sync after checking staging.
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

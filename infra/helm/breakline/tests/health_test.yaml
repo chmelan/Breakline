@@ -1,0 +1,21 @@
+suite: Services report their health to the cluster
+set:
+  image.tag: abc123
+tests:
+  - it: API health probes
+    template: templates/api.yaml
+    documentSelector: { path: "kind", value: Deployment }
+    asserts:
+      - equal:
+          { path: "spec.template.spec.containers[0].livenessProbe.httpGet.path", value: /healthz }
+      - equal: { path: "spec.template.spec.containers[0].livenessProbe.httpGet.port", value: http }
+      - equal:
+          { path: "spec.template.spec.containers[0].readinessProbe.httpGet.path", value: /healthz }
+      - equal: { path: "spec.template.spec.containers[0].ports[0].containerPort", value: 3001 }
+  - it: Web health probes
+    template: templates/web.yaml
+    documentSelector: { path: "kind", value: Deployment }
+    asserts:
+      - equal: { path: "spec.template.spec.containers[0].livenessProbe.httpGet.path", value: / }
+      - equal: { path: "spec.template.spec.containers[0].readinessProbe.httpGet.path", value: / }
+      - equal: { path: "spec.template.spec.containers[0].ports[0].containerPort", value: 3000 }

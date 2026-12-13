@@ -1,0 +1,13 @@
+# Local k3d cluster. Images are built and imported by infra/k3d/up.sh.
+image:
+  registry: breakline.local
+  tag: dev
+  pullPolicy: Never
+postgres:
+  enabled: true
+  auth:
+    password: local-only-not-secret
+ingress:
+  enabled: true
+  className: traefik
+  host: breakline.localhost

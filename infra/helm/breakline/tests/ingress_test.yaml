@@ -1,0 +1,28 @@
+suite: Public traffic is routed by host name
+templates:
+  - templates/ingress.yaml
+set:
+  image.tag: abc123
+tests:
+  - it: Ingress enabled
+    set:
+      ingress.enabled: true
+      ingress.host: breakline.example
+    asserts:
+      - equal: { path: "spec.rules[0].host", value: breakline.example }
+      - equal:
+          {
+            path: "spec.rules[0].http.paths[0].backend.service.name",
+            value: RELEASE-NAME-breakline-web,
+          }
+      - equal: { path: "spec.rules[1].host", value: api.breakline.example }
+      - equal:
+          {
+            path: "spec.rules[1].http.paths[0].backend.service.name",
+            value: RELEASE-NAME-breakline-api,
+          }
+  - it: Ingress disabled
+    set:
+      ingress.enabled: false
+    asserts:
+      - hasDocuments: { count: 0 }

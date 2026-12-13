@@ -1,0 +1,15 @@
+# Staging. Synced automatically by Argo CD from main.
+image:
+  # The CI image tag (sha-<commit>) to deploy. A later change bumps this automatically.
+  tag: "sha-23ee983fdb14efb1b16f43c30de83c4c1e063add"
+postgres:
+  enabled: true
+  auth:
+    existingSecret: breakline-postgres
+ingress:
+  enabled: true
+  className: traefik
+  host: staging.breakline.example
+  tls: true
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
