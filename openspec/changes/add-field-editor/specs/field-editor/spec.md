@@ -83,8 +83,12 @@ When the layout's symmetry is not `none`, adding a bunker SHALL also add its twi
 - **THEN** no twin is added
 
 #### Scenario: Moving a twin onto the axis
-- **WHEN** a person drags one bunker of a twin pair onto the 50
-- **THEN** the pair would overlap, so the drag stops one snap step short of the 50
+- **WHEN** a person drags one bunker of a twin pair onto or across the 50
+- **THEN** the pair would overlap, so the drag stops one snap step short of the 50 on the side it started
+
+#### Scenario: Rotating a twin across the 50 keeps it facing its own end
+- **WHEN** the symmetry is mirror across the 50 and a dorito is rotated to point at the 50
+- **THEN** its twin also points at the 50 from the other side
 
 ### Requirement: A person can change the layout's symmetry
 
@@ -97,6 +101,10 @@ The editor SHALL let a person choose between mirror across the 50, mirror side t
 #### Scenario: Switching between symmetric modes repositions twins
 - **WHEN** a person switches from mirror across the 50 to rotate around the centre
 - **THEN** each linked twin moves to its partner's position under the new symmetry, and unlinked bunkers do not move
+
+#### Scenario: Switching symmetry when a bunker sits on the new axis
+- **WHEN** a twin pair's source sits on the new symmetry's axis
+- **THEN** the pair is unlinked and both bunkers stay where they are
 
 ### Requirement: A person can select, rotate, nudge and delete bunkers
 

@@ -2,16 +2,16 @@
 
 ## 1. Bunker library and layout parsing (`@breakline/schema`)
 
-- [ ] 1.1 Write failing tests named after the `bunker-library` scenarios and the `parseLayout` parts of the `layout-storage` scenarios (newer version, invalid shape, round trip); run them and confirm they fail because the exports do not exist
-- [ ] 1.2 Add `STANDARD_BUNKERS` and `findBunker` with the footprints from design.md; verify the library tests pass
-- [ ] 1.3 Add `parseLayout` with an empty migration table and change the default symmetry to `mirror-y`; verify the parse tests and the existing layout tests pass
+- [x] 1.1 Write failing tests named after the `bunker-library` scenarios and the `parseLayout` parts of the `layout-storage` scenarios (newer version, invalid shape, round trip); run them and confirm they fail because the exports do not exist
+- [x] 1.2 Add `STANDARD_BUNKERS` and `findBunker` with the footprints from design.md; verify the library tests pass
+- [x] 1.3 Add `parseLayout` with an empty migration table and change the default symmetry to `mirror-y`; verify the parse tests and the existing layout tests pass
 
 ## 2. Layout operations (`@breakline/geometry`)
 
-- [ ] 2.1 Write failing tests named after the snapping, stay-on-field, twin, symmetry and field-size scenarios in `specs/field-editor/spec.md`, calling the functions listed under Test seams; confirm they fail
-- [ ] 2.2 Add `snapPoint` and `clampToField`; verify the snapping and edge tests pass
-- [ ] 2.3 Add `addBunker`, `rotateBunker` and `deleteBunker`, and extend `moveBunker` with the axis rule; verify the twin tests pass
-- [ ] 2.4 Add `setSymmetry` and `resizeField`; verify the symmetry and resize tests pass, and `pnpm --filter @breakline/geometry test` is green
+- [x] 2.1 Write failing tests named after the snapping, stay-on-field, twin, symmetry and field-size scenarios in `specs/field-editor/spec.md`, calling the functions listed under Test seams; confirm they fail
+- [x] 2.2 Add `snapPoint` and `clampToField`; verify the snapping and edge tests pass
+- [x] 2.3 Add `addBunker`, `rotateBunker` and `deleteBunker`, and extend `moveBunker` with the axis rule; verify the twin tests pass
+- [x] 2.4 Add `setSymmetry` and `resizeField`; verify the symmetry and resize tests pass, and `pnpm --filter @breakline/geometry test` is green
 
 ## 3. Editor canvas (`apps/web`)
 
