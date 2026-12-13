@@ -1,0 +1,56 @@
+schema: spec-driven
+
+context: |
+  Breakline is an open source paintball field layout tool (TypeScript monorepo).
+  Work is test-first. Every requirement scenario (WHEN/THEN) is an acceptance
+  criterion and must map to at least one automated test.
+  Use the vocabulary in GLOSSARY.md when it exists.
+
+rules:
+  design:
+    - List the test seams (public interfaces the tests will call) and what each one catches
+  tasks:
+    - Start each group of tasks with a task that writes failing tests for its scenarios
+    - Name each test after the scenario it covers
+    - Only after that, add the tasks that make those tests pass
+
+operations:
+  apply:
+    guidance:
+      - Use the tdd skill. Red first, then green, then refactor
+      - Run the new tests and confirm they fail before writing implementation code
+      - Do not mark a task done while any test for its scenarios is failing or skipped
+  archive:
+    guidance:
+      - Only archive when every scenario has a passing test
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
