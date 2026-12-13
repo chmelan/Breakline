@@ -1,0 +1,24 @@
+name: Agent task
+description: A small, well-defined task for an agent to implement
+labels: [chore]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: One or two sentences on the outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: Checkable statements. Tests that should pass.
+      placeholder: "- [ ] moveBunker keeps rotation in [0, 360)\n- [ ] new unit test covers negative angles"
+    validations:
+      required: true
+  - type: input
+    id: files
+    attributes:
+      label: Likely files
+      placeholder: packages/geometry/src/index.ts

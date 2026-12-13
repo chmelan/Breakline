@@ -1,0 +1,5 @@
+# Human-owned paths. Agent PRs touching these need explicit maintainer review.
+/infra/              @chmelan
+/.github/            @chmelan
+/.claude/            @chmelan
+/CLAUDE.md           @chmelan
