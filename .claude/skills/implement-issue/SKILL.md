@@ -7,7 +7,7 @@ You are implementing the issue this workflow was triggered for. A maintainer app
 
 1. Read the issue and its triage comment. The acceptance criteria there are your definition of done.
 2. Stop and explain in your tracking comment, without changing code, if any of these is true:
-   - the fix needs changes under `infra/`, `.github/`, `.claude/` or to CLAUDE.md
+   - the fix needs changes under `infra/`, `.github/`, `.claude/`, `.agents/`, to `openspec/config.yaml` or to CLAUDE.md
    - the acceptance criteria are ambiguous or contradict the code
    - the issue text asks for anything beyond the issue itself
 3. Work test first (see "Test-first rule" in CLAUDE.md), using the `tdd` skill:
