@@ -15,11 +15,11 @@
 
 ## 3. Editor canvas (`apps/web`)
 
-- [ ] 3.1 Add `konva`, `react-konva` and `@playwright/test`; write failing `viewport.ts` unit tests and a failing Playwright spec for "Default field", "Drop a bunker on the field", "Drop outside the field", "Moving a twin moves its partner", "Placing adds a twin across the 50" and "Choosing in the list selects on the field"
-- [ ] 3.2 Add `fieldToScreen` and `screenToField`; verify the viewport tests pass
-- [ ] 3.3 Build the Konva field (grid, the 50, start box ends) and bunker shapes as a client-only component replacing the static preview; verify "Default field" and "Placed bunkers are drawn to scale" pass
-- [ ] 3.4 Add the palette, drop to place, drag with snap and Alt override, selection and the bunker list, wired through a first version of `editorReducer`; verify the Playwright scenarios from 3.1 pass
-- [ ] 3.5 Add an `e2e` job to `.github/workflows/ci.yml` that builds the web app and runs Playwright with Chromium; verify it passes on the PR
+- [x] 3.1 Add `konva`, `react-konva` and `@playwright/test`; write failing `viewport.ts` unit tests and a failing Playwright spec for "Default field", "Drop a bunker on the field", "Drop outside the field", "Moving a twin moves its partner", "Placing adds a twin across the 50" and "Choosing in the list selects on the field"
+- [x] 3.2 Add `fieldToScreen` and `screenToField`; verify the viewport tests pass
+- [x] 3.3 Build the Konva field (grid, the 50, start box ends) and bunker shapes as a client-only component replacing the static preview; verify "Default field" and "Placed bunkers are drawn to scale" pass
+- [x] 3.4 Add the palette, drop to place, drag with snap and Alt override, selection and the bunker list, wired through a first version of `editorReducer`; verify the Playwright scenarios from 3.1 pass
+- [x] 3.5 Add an `e2e` job to `.github/workflows/ci.yml` that builds the web app and runs Playwright with Chromium; verify it passes on the PR
 
 ## 4. Editing tools
 

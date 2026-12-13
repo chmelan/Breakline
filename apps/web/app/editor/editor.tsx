@@ -1,0 +1,112 @@
+"use client";
+
+import { emptyLayout, metresToFeet } from "@breakline/schema";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { BunkerList } from "./bunker-list";
+import { FieldCanvas } from "./field-canvas";
+import { BUNKER_DRAG_TYPE, Palette } from "./palette";
+import { editorReducer, initialEditorState, resolveDrag, viewLayout } from "./state";
+import { fitViewport, screenToField } from "./viewport";
+
+const PADDING = 16;
+const MIN_WIDTH = 320;
+
+/** Tracks the Alt key, which turns snapping off while it is held. */
+const useAltKey = () => {
+  const alt = useRef(false);
+  useEffect(() => {
+    const set = (e: KeyboardEvent) => {
+      alt.current = e.altKey;
+    };
+    const clear = () => {
+      alt.current = false;
+    };
+    window.addEventListener("keydown", set);
+    window.addEventListener("keyup", set);
+    window.addEventListener("blur", clear);
+    return () => {
+      window.removeEventListener("keydown", set);
+      window.removeEventListener("keyup", set);
+      window.removeEventListener("blur", clear);
+    };
+  }, []);
+  return useCallback(() => alt.current, []);
+};
+
+/** Width of an element, kept up to date as the window resizes. */
+const useWidth = <T extends HTMLElement>() => {
+  const ref = useRef<T>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, width] as const;
+};
+
+export default function Editor() {
+  const [state, dispatch] = useReducer(editorReducer, emptyLayout(), initialEditorState);
+  const isFree = useAltKey();
+  const [containerRef, containerWidth] = useWidth<HTMLDivElement>();
+  const layout = viewLayout(state);
+  const { field } = layout;
+  const viewport = fitViewport(field, Math.max(MIN_WIDTH, containerWidth), PADDING);
+  const ft = (m: number) => Math.round(metresToFeet(m));
+
+  const onDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    const ref = e.dataTransfer.getData(BUNKER_DRAG_TYPE);
+    if (!ref) return;
+    e.preventDefault();
+    const box = e.currentTarget.getBoundingClientRect();
+    const at = screenToField({ x: e.clientX - box.left, y: e.clientY - box.top }, viewport);
+    dispatch({ type: "place", ref, at, free: e.altKey, newId: () => crypto.randomUUID() });
+  };
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[10rem_1fr_16rem]">
+      <Palette />
+      <div ref={containerRef} className="min-w-0">
+        {containerWidth > 0 && (
+          <div
+            data-testid="field"
+            role="img"
+            aria-label={`${ft(field.length_m)} by ${ft(field.width_m)} ft field, ${ft(field.grid_m)} ft grid`}
+            data-px-per-m={viewport.scale}
+            data-padding={viewport.padding}
+            data-width-m={field.width_m}
+            data-length-m={field.length_m}
+            data-selected-id={state.selectedId ?? ""}
+            className="inline-block rounded-lg bg-slate-800 shadow"
+            onDragOver={(e) => {
+              if (e.dataTransfer.types.includes(BUNKER_DRAG_TYPE)) e.preventDefault();
+            }}
+            onDrop={onDrop}
+          >
+            <FieldCanvas
+              layout={layout}
+              viewport={viewport}
+              selectedId={state.selectedId}
+              isFree={isFree}
+              onSelect={(id) => dispatch({ type: "select", id })}
+              resolveDrag={(id, to, free) => resolveDrag(state, id, to, free)}
+              onDragMove={(id, to, free) => dispatch({ type: "dragMove", id, to, free })}
+              onDragEnd={() => dispatch({ type: "dragEnd" })}
+            />
+          </div>
+        )}
+        <p className="mt-2 text-xs text-slate-500">
+          Drag bunkers onto the field. Positions snap to {ft(field.grid_m / 2)} ft; hold Alt to
+          place freely.
+        </p>
+      </div>
+      <BunkerList
+        layout={layout}
+        selectedId={state.selectedId}
+        onSelect={(id) => dispatch({ type: "select", id })}
+      />
+    </div>
+  );
+}
