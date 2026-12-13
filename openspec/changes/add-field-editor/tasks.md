@@ -19,7 +19,7 @@
 - [x] 3.2 Add `fieldToScreen` and `screenToField`; verify the viewport tests pass
 - [x] 3.3 Build the Konva field (grid, the 50, start box ends) and bunker shapes as a client-only component replacing the static preview; verify "Default field" and "Placed bunkers are drawn to scale" pass
 - [x] 3.4 Add the palette, drop to place, drag with snap and Alt override, selection and the bunker list, wired through a first version of `editorReducer`; verify the Playwright scenarios from 3.1 pass
-- [ ] 3.5 Add an `e2e` job to `.github/workflows/ci.yml` that builds the web app and runs Playwright with Chromium; verify it passes on the PR
+- [x] 3.5 Add an `e2e` job to `.github/workflows/ci.yml` that builds the web app and runs Playwright with Chromium; verify it passes on the PR
 
 ## 4. Editing tools
 
