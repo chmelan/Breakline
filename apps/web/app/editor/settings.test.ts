@@ -32,6 +32,13 @@ describe("A person can set the field size", () => {
     expect(state.fieldProblem).toEqual({ reason: "blocked", blocking: ["deep"] });
   });
 
+  it("Applying an unchanged size changes nothing", () => {
+    const start = initialEditorState(emptyLayout());
+    const { length_m, width_m, grid_m } = start.layout.field;
+    const state = run(start, { type: "resizeField", size: { length_m, width_m, grid_m } });
+    expect(state.past).toHaveLength(0);
+  });
+
   it("Out of range values", () => {
     const start = initialEditorState(emptyLayout());
     const state = run(start, {

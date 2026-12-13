@@ -1,6 +1,7 @@
 import {
   addBunker,
   deleteBunker,
+  type FieldSize,
   isOnAxis,
   isOnField,
   mirrorPlacement,
@@ -58,7 +59,7 @@ export type EditorAction =
   | { type: "nudge"; dx: Step; dy: Step }
   | { type: "deleteSelected" }
   | { type: "setSymmetry"; symmetry: Symmetry }
-  | { type: "resizeField"; size: Pick<Layout["field"], "length_m" | "width_m" | "grid_m"> }
+  | { type: "resizeField"; size: FieldSize }
   /** Replace the whole layout as one undoable change: New layout, or an imported file. */
   | { type: "replaceLayout"; layout: Layout }
   | { type: "undo" }
@@ -203,7 +204,15 @@ export const editorReducer = (state: EditorState, action: EditorAction): EditorS
         ? state
         : commit(state, setSymmetry(state.layout, action.symmetry));
     case "resizeField": {
-      const result = resizeField(state.layout, action.size);
+      const { field } = state.layout;
+      const { size } = action;
+      // Compared by value: the schema may return the field's keys in another order.
+      const unchanged =
+        size.length_m === field.length_m &&
+        size.width_m === field.width_m &&
+        size.grid_m === field.grid_m;
+      if (unchanged) return { ...state, fieldProblem: null };
+      const result = resizeField(state.layout, size);
       if (result.ok) return commit(state, result.layout);
       const { ok: _ok, ...fieldProblem } = result;
       return { ...state, fieldProblem };

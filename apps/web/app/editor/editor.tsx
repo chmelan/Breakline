@@ -1,6 +1,5 @@
 "use client";
 
-import { emptyLayout } from "@breakline/schema";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { BunkerList } from "./bunker-list";
 import { FieldCanvas } from "./field-canvas";
@@ -70,7 +69,11 @@ export default function Editor() {
 
   // Save after every committed change. A drag in progress lives in state.draft, not state.layout,
   // so this runs once when the drag ends.
-  useEffect(() => saveLayout(window.localStorage, state.layout), [state.layout]);
+  // Skip the layout just loaded: it is already saved, and if the saved data couldn't be read,
+  // overwriting it before the person changes anything would lose it for good.
+  useEffect(() => {
+    if (state.layout !== saved.layout) saveLayout(window.localStorage, state.layout);
+  }, [state.layout, saved.layout]);
   useEffect(() => saveUnit(window.localStorage, unit), [unit]);
   const isFree = useAltKey();
   const [containerRef, containerWidth] = useWidth<HTMLDivElement>();
@@ -183,7 +186,6 @@ export default function Editor() {
         />
         <LayoutFile
           layout={state.layout}
-          newLayout={emptyLayout}
           onReplace={(next) => dispatch({ type: "replaceLayout", layout: next })}
         />
       </div>

@@ -1,47 +1,42 @@
 "use client";
 
+import type { FieldSize } from "@breakline/geometry";
 import type { Layout } from "@breakline/schema";
 import { type FormEvent, Fragment, useId, useState } from "react";
-import { bunkerPlace, fromDisplay, toDisplay, type Unit } from "./format";
+import {
+  describeFieldProblem,
+  FIELD_KEYS,
+  FIELD_NAMES,
+  formValues,
+  sizeFromForm,
+} from "./field-form";
+import type { Unit } from "./format";
 import type { FieldProblem } from "./state";
 import { buttonClass } from "./ui";
 
-type Size = Pick<Layout["field"], "length_m" | "width_m" | "grid_m">;
-
-const FIELD_NAMES: Record<string, string> = {
-  length_m: "Length",
-  width_m: "Width",
-  grid_m: "Grid",
-};
-
-/** Turn a refused resize into sentences a player can act on. */
-const describeProblem = (problem: FieldProblem, layout: Layout, unit: Unit): string => {
-  if (problem.reason === "blocked") {
-    const places = layout.bunkers
-      .filter((b) => problem.blocking.includes(b.id))
-      .map((b) => bunkerPlace(b, unit));
-    return `That size would leave ${places.join(", ")} off the field. Move or delete ${places.length === 1 ? "it" : "them"} first.`;
-  }
-  return problem.errors
-    .map((e) => {
-      const [path, ...rest] = e.split(": ");
-      const name = path ? FIELD_NAMES[path] : undefined;
-      return name ? `${name}: ${rest.join(": ")}` : e;
-    })
-    .join(" ");
-};
+const UNITS = [
+  ["ft", "Feet"],
+  ["m", "Metres"],
+] as const;
 
 interface FieldSettingsProps {
   layout: Layout;
   unit: Unit;
   problem: FieldProblem | null;
-  onResize: (size: Size) => void;
+  onResize: (size: FieldSize) => void;
   onUnit: (unit: Unit) => void;
 }
 
 /** The field's length, width and grid, and the unit everything is shown in. */
 export function FieldSettings({ layout, unit, problem, onResize, onUnit }: FieldSettingsProps) {
   const { field } = layout;
+  const unitName = useId();
+  // The size last tried, so a refusal can say which box is wrong.
+  const [tried, setTried] = useState<FieldSize>(field);
+  const resize = (size: FieldSize) => {
+    setTried(size);
+    onResize(size);
+  };
   return (
     <section aria-labelledby="field-heading" className="space-y-2">
       <h2 id="field-heading" className="text-sm font-semibold text-slate-700">
@@ -49,16 +44,11 @@ export function FieldSettings({ layout, unit, problem, onResize, onUnit }: Field
       </h2>
       <fieldset className="flex gap-3 text-sm text-slate-700">
         <legend className="sr-only">Units</legend>
-        {(
-          [
-            ["ft", "Feet"],
-            ["m", "Metres"],
-          ] as const
-        ).map(([value, label]) => (
+        {UNITS.map(([value, label]) => (
           <label key={value} className="flex items-center gap-1">
             <input
               type="radio"
-              name="unit"
+              name={unitName}
               value={value}
               checked={unit === value}
               onChange={() => onUnit(value)}
@@ -67,48 +57,42 @@ export function FieldSettings({ layout, unit, problem, onResize, onUnit }: Field
           </label>
         ))}
       </fieldset>
-      {/* Remounting on a new size or unit resets the inputs to what the layout holds now. */}
+      {/* Remounting on a new size or unit resets the boxes to what the layout holds now. */}
       <SizeForm
         key={`${unit}:${field.length_m}:${field.width_m}:${field.grid_m}`}
         size={field}
         unit={unit}
-        onResize={onResize}
+        onResize={resize}
       />
       {problem && (
-        <p role="alert" className="text-sm text-red-700">
-          {describeProblem(problem, layout, unit)}
-        </p>
+        <div role="alert">
+          <ul className="space-y-1 text-sm text-red-700">
+            {describeFieldProblem(problem, tried, layout, unit).map((message) => (
+              <li key={message}>{message}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );
 }
 
 interface SizeFormProps {
-  size: Size;
+  size: FieldSize;
   unit: Unit;
-  onResize: (size: Size) => void;
+  onResize: (size: FieldSize) => void;
 }
 
 function SizeForm({ size, unit, onResize }: SizeFormProps) {
   const id = useId();
-  const [values, setValues] = useState({
-    length_m: String(toDisplay(size.length_m, unit)),
-    width_m: String(toDisplay(size.width_m, unit)),
-    grid_m: String(toDisplay(size.grid_m, unit)),
-  });
+  const [values, setValues] = useState(() => formValues(size, unit));
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    // An empty or unreadable box becomes 0, which the schema refuses with a clear message.
-    const metres = (v: string) => fromDisplay(Number(v) || 0, unit);
-    onResize({
-      length_m: metres(values.length_m),
-      width_m: metres(values.width_m),
-      grid_m: metres(values.grid_m),
-    });
+    onResize(sizeFromForm(values, size, unit));
   };
   return (
     <form onSubmit={submit} className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1">
-      {(Object.keys(FIELD_NAMES) as (keyof Size)[]).map((key) => (
+      {FIELD_KEYS.map((key) => (
         <Fragment key={key}>
           <label htmlFor={`${id}-${key}`} className="text-sm text-slate-700">
             {FIELD_NAMES[key]}

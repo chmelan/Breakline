@@ -1,6 +1,6 @@
 "use client";
 
-import { type Layout, parseLayout } from "@breakline/schema";
+import { emptyLayout, type Layout, parseLayout } from "@breakline/schema";
 import { useState } from "react";
 import { buttonClass } from "./ui";
 
@@ -18,34 +18,34 @@ const download = (layout: Layout) => {
   a.href = url;
   a.download = `breakline-layout-${today()}.json`;
   a.click();
-  URL.revokeObjectURL(url);
+  // Give the browser a moment to start the download before freeing the file.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
 /** Read a chosen file and check it the same way saved layouts are checked. */
 const readLayoutFile = async (
   file: File,
-): Promise<{ ok: true; layout: Layout } | { ok: false; message: string }> => {
+): Promise<{ ok: true; layout: Layout } | { ok: false; errors: string[] }> => {
   let json: unknown;
   try {
     json = JSON.parse(await file.text());
   } catch {
-    return { ok: false, message: `${file.name} isn't a layout file (it isn't valid JSON).` };
+    return { ok: false, errors: [`${file.name} isn't a layout file: it isn't valid JSON.`] };
   }
   const result = parseLayout(json);
   if (result.ok) return result;
-  return { ok: false, message: `${file.name} wasn't imported. ${result.errors.join(" ")}` };
+  return { ok: false, errors: result.errors };
 };
 
 interface LayoutFileProps {
   layout: Layout;
   onReplace: (layout: Layout) => void;
-  newLayout: () => Layout;
 }
 
 /** New layout, export to a JSON file, and import one back. */
-export function LayoutFile({ layout, onReplace, newLayout }: LayoutFileProps) {
+export function LayoutFile({ layout, onReplace }: LayoutFileProps) {
   const [confirming, setConfirming] = useState(false);
-  const [importError, setImportError] = useState<string | null>(null);
+  const [importError, setImportError] = useState<string[] | null>(null);
 
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
@@ -58,7 +58,7 @@ export function LayoutFile({ layout, onReplace, newLayout }: LayoutFileProps) {
       setImportError(null);
       onReplace(result.layout);
     } else {
-      setImportError(result.message);
+      setImportError(result.errors);
     }
   };
 
@@ -76,7 +76,7 @@ export function LayoutFile({ layout, onReplace, newLayout }: LayoutFileProps) {
               onClick={() => {
                 setConfirming(false);
                 setImportError(null);
-                onReplace(newLayout());
+                onReplace(emptyLayout());
               }}
             >
               Start a new layout
@@ -109,9 +109,14 @@ export function LayoutFile({ layout, onReplace, newLayout }: LayoutFileProps) {
         />
       </label>
       {importError && (
-        <p role="alert" className="text-sm text-red-700">
-          {importError}
-        </p>
+        <div role="alert" className="text-sm text-red-700">
+          <p>That file wasn't imported:</p>
+          <ul className="list-disc pl-5">
+            {importError.map((error) => (
+              <li key={error}>{error}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );
