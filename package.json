@@ -14,9 +14,9 @@
     "format": "biome check --write ."
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
-    "@fission-ai/openspec": "2.4.0",
-    "turbo": "^2.11.14",
+    "@biomejs/biome": "2.6.11",
+    "@fission-ai/openspec": "2.4.1",
+    "turbo": "^2.11.17",
     "typescript": "^5.9.3"
   }
 }
